@@ -1,0 +1,83 @@
+.seal-ice {
+  --seal-light: 191 237 251;
+  --seal-fire: 95 195 239;
+  --seal-ink: 31 64 85;
+}
+.seal-gold {
+  --seal-light: 255 228 161;
+  --seal-fire: 255 183 65;
+  --seal-ink: 88 54 28;
+}
+.grid .cell.selected:before { display:none; }
+.selection-seal {
+  position:absolute;
+  display:grid;
+  place-items:center;
+  inset:3%;
+  z-index:1;
+  pointer-events:none;
+  border-radius:50%;
+  background:radial-gradient(circle, rgb(var(--seal-fire) / .04) 51%, rgb(var(--seal-fire) / .78) 68%, transparent 75%);
+  box-shadow:0 0 0 1px rgb(var(--seal-ink) / .94), 0 0 0 2px rgb(var(--seal-light)), 0 0 8px 2px rgb(var(--seal-fire) / .78);
+  animation:inscribe-seal 240ms cubic-bezier(.18,.82,.25,1) both;
+}
+.seal-notches {
+  position:absolute;
+  inset:-4%;
+  background:repeating-conic-gradient(from 0deg, rgb(var(--seal-ink)) 0deg 3deg, rgb(var(--seal-light)) 3deg 8deg, transparent 8deg 30deg);
+  mask:radial-gradient(circle closest-side, transparent 84%, #000 87% 99%, transparent 100%);
+  border-radius:50%;
+}
+.grid .cell.selected .token {
+  transform:translateY(-3%) scale(1.025);
+  filter:drop-shadow(0 2px 2px rgb(18 26 31 / .85));
+}
+@keyframes inscribe-seal {
+  from { opacity:.3; transform:scale(.88) rotate(-9deg); }
+  to { opacity:1; transform:scale(1) rotate(0deg); }
+}
+.board-motion {
+  position:absolute;
+  inset:0;
+  z-index:6;
+  pointer-events:none;
+  user-select:none;
+}
+.board-motion[hidden], .board-motion [hidden] { display:none; }
+.grid .cell .token.in-flight { visibility:hidden; }
+.motion-square {
+  position:absolute;
+  display:grid;
+  place-items:center;
+  width:calc(100% / 11);
+  height:calc(100% / 11);
+}
+.motion-square .token {
+  display:block;
+  width:84%;
+  height:84%;
+  object-fit:contain;
+  filter:drop-shadow(0 2px 1px rgb(18 26 31 / .55));
+  z-index:1;
+}
+.flight-aura, .arrival-ring {
+  position:absolute;
+  inset:8%;
+  border:1px solid rgb(var(--seal-light) / .95);
+  border-radius:50%;
+  box-shadow:0 0 0 1px rgb(var(--seal-ink) / .85), 0 0 8px 2px rgb(var(--seal-fire) / .78);
+}
+.flight-aura { background:rgb(var(--seal-fire) / .22); }
+.arrival-ring { inset:1%; }
+.flight-trail {
+  position:absolute;
+  border-radius:99px;
+  background:rgb(var(--seal-light));
+  box-shadow:0 0 0 1px rgb(var(--seal-ink) / .68), 0 0 6px 2px rgb(var(--seal-fire) / .8);
+}
+.flight-trail.across { height:2px; margin-top:-1px; }
+.flight-trail.along { width:2px; margin-left:-1px; }
+@media (prefers-reduced-motion:reduce) {
+  .selection-seal { animation:none; }
+  .grid .cell.selected .token { transform:none; }
+}
