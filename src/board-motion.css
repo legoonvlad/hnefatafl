@@ -8,76 +8,144 @@
   --seal-fire: 255 183 65;
   --seal-ink: 88 54 28;
 }
-.grid .cell.selected:before { display:none; }
+
+.grid .cell.selected::before {
+  display: none;
+}
+
 .selection-seal {
-  position:absolute;
-  display:grid;
-  place-items:center;
-  inset:3%;
-  z-index:1;
-  pointer-events:none;
-  border-radius:50%;
-  background:radial-gradient(circle, rgb(var(--seal-fire) / .04) 51%, rgb(var(--seal-fire) / .78) 68%, transparent 75%);
-  box-shadow:0 0 0 1px rgb(var(--seal-ink) / .94), 0 0 0 2px rgb(var(--seal-light)), 0 0 8px 2px rgb(var(--seal-fire) / .78);
-  animation:inscribe-seal 240ms cubic-bezier(.18,.82,.25,1) both;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset: 3%;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--seal-fire) / 0.06) 48%, rgb(var(--seal-fire) / 0.72) 68%, transparent 76%);
+  box-shadow:
+    0 0 0 1px rgb(var(--seal-ink) / 0.94),
+    0 0 0 2px rgb(var(--seal-light)),
+    0 0 10px 2px rgb(var(--seal-fire) / 0.72);
+  transition: opacity 160ms ease-out, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  @starting-style {
+    opacity: 0.25;
+    transform: scale(0.9) rotate(-8deg);
+  }
 }
+
 .seal-notches {
-  position:absolute;
-  inset:-4%;
-  background:repeating-conic-gradient(from 0deg, rgb(var(--seal-ink)) 0deg 3deg, rgb(var(--seal-light)) 3deg 8deg, transparent 8deg 30deg);
-  mask:radial-gradient(circle closest-side, transparent 84%, #000 87% 99%, transparent 100%);
-  border-radius:50%;
+  position: absolute;
+  inset: -4%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgb(var(--seal-ink)) 0deg 3deg,
+    rgb(var(--seal-light)) 3deg 8deg,
+    transparent 8deg 30deg
+  );
+  mask: radial-gradient(circle closest-side, transparent 84%, #000 87% 99%, transparent 100%);
+  border-radius: 50%;
 }
-.grid .cell.selected .token {
-  transform:translateY(-3%) scale(1.025);
-  filter:drop-shadow(0 2px 2px rgb(18 26 31 / .85));
+
+.grid .cell.selected .medallion {
+  transform: translateY(-4%) scale(1.04);
+  filter: drop-shadow(0 5px 5px rgb(10 16 24 / 0.75));
 }
-@keyframes inscribe-seal {
-  from { opacity:.3; transform:scale(.88) rotate(-9deg); }
-  to { opacity:1; transform:scale(1) rotate(0deg); }
+
+.grid .cell[data-dragging='true'] .medallion {
+  opacity: 0.18;
+  transform: scale(0.94);
 }
+
+.drag-ghost {
+  position: absolute;
+  z-index: 9;
+  width: calc(100% / 11);
+  height: calc(100% / 11);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.drag-ghost[hidden] {
+  display: none;
+}
+
+.drag-ghost .medallion {
+  width: 86%;
+  height: 86%;
+  filter: drop-shadow(0 12px 14px rgb(6 12 18 / 0.72));
+}
+
 .board-motion {
-  position:absolute;
-  inset:0;
-  z-index:6;
-  pointer-events:none;
-  user-select:none;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  user-select: none;
 }
-.board-motion[hidden], .board-motion [hidden] { display:none; }
-.grid .cell .token.in-flight { visibility:hidden; }
+.board-motion[hidden],
+.board-motion [hidden] {
+  display: none;
+}
+.grid .cell .medallion.in-flight {
+  visibility: hidden;
+}
+
 .motion-square {
-  position:absolute;
-  display:grid;
-  place-items:center;
-  width:calc(100% / 11);
-  height:calc(100% / 11);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(100% / 11);
+  height: calc(100% / 11);
 }
-.motion-square .token {
-  display:block;
-  width:84%;
-  height:84%;
-  object-fit:contain;
-  filter:drop-shadow(0 2px 1px rgb(18 26 31 / .55));
-  z-index:1;
+.motion-square .medallion {
+  width: 84%;
+  height: 84%;
+  filter: drop-shadow(0 4px 4px rgb(12 18 26 / 0.65));
+  z-index: 1;
 }
-.flight-aura, .arrival-ring {
-  position:absolute;
-  inset:8%;
-  border:1px solid rgb(var(--seal-light) / .95);
-  border-radius:50%;
-  box-shadow:0 0 0 1px rgb(var(--seal-ink) / .85), 0 0 8px 2px rgb(var(--seal-fire) / .78);
+
+.flight-aura,
+.arrival-ring {
+  position: absolute;
+  inset: 8%;
+  border: 1px solid rgb(var(--seal-light) / 0.95);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(var(--seal-ink) / 0.85),
+    0 0 8px 2px rgb(var(--seal-fire) / 0.78);
 }
-.flight-aura { background:rgb(var(--seal-fire) / .22); }
-.arrival-ring { inset:1%; }
+.flight-aura {
+  background: rgb(var(--seal-fire) / 0.2);
+}
+.arrival-ring {
+  inset: 1%;
+}
+
 .flight-trail {
-  position:absolute;
-  border-radius:99px;
-  background:rgb(var(--seal-light));
-  box-shadow:0 0 0 1px rgb(var(--seal-ink) / .68), 0 0 6px 2px rgb(var(--seal-fire) / .8);
+  position: absolute;
+  border-radius: 99px;
+  background: rgb(var(--seal-light));
+  box-shadow:
+    0 0 0 1px rgb(var(--seal-ink) / 0.68),
+    0 0 6px 2px rgb(var(--seal-fire) / 0.8);
 }
-.flight-trail.across { height:2px; margin-top:-1px; }
-.flight-trail.along { width:2px; margin-left:-1px; }
-@media (prefers-reduced-motion:reduce) {
-  .selection-seal { animation:none; }
-  .grid .cell.selected .token { transform:none; }
+.flight-trail.across {
+  height: 2px;
+  margin-top: -1px;
+}
+.flight-trail.along {
+  width: 2px;
+  margin-left: -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-seal {
+    transition: none;
+  }
+  .grid .cell.selected .medallion {
+    transform: none;
+  }
 }

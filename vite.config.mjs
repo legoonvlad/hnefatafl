@@ -5,6 +5,15 @@ export default defineConfig({
   base: "./",
   build: {
     outDir: "dist/client",
+    target: "es2022",
+    rollupOptions: {
+      output: {
+        inlineDynamicImports: true,
+      },
+    },
+  },
+  worker: {
+    format: "es",
   },
   optimizeDeps: {
     include: ["react", "react-dom/client"],
