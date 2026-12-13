@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CaretRight,
   Check,
-  LinkSimple,
   Robot,
   SlidersHorizontal,
   Sword,
@@ -12,6 +11,7 @@ import {
 import { GUARD, RAIDER } from './engine.js';
 import { asset } from './assets.js';
 import { LEVELS } from './session.js';
+import { ForgedButton, ForgedCrest, RuneDiamond, TornEdge } from './VikingChrome.jsx';
 
 let supportsDisplayTransition;
 function canTransitionDisplay() {
@@ -65,11 +65,15 @@ export function LevelPicker({ level, onChange }) {
           title={`${l.title}. ${l.description}`}
           onClick={() => onChange(l.id)}
         >
-          <span className={'rank rank-' + index} aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
+          <span className="rank-diamonds" aria-hidden="true">
+            {Array.from({ length: 4 }, (_, d) => (
+              <RuneDiamond
+                key={d}
+                active={d <= index}
+                tone={level === l.id ? 'gold' : 'crimson'}
+                size={10}
+              />
+            ))}
           </span>
           <span>{l.title}</span>
           <small className="level-sub">{l.name}</small>
@@ -84,7 +88,6 @@ export function Dialogs({
   close,
   session,
   onStart,
-  onImportSaga,
   onPref,
   onLevel,
   onVolume,
@@ -94,8 +97,6 @@ export function Dialogs({
   const [mode, setMode] = useState(session.mode);
   const [side, setSide] = useState(session.human);
   const [level, setLevel] = useState(session.level);
-  const [sagaInput, setSagaInput] = useState('');
-  const [sagaError, setSagaError] = useState('');
 
   const requestClose = useCallback(() => {
     closeTopLayer(dialog.current, close);
@@ -106,7 +107,6 @@ export function Dialogs({
     if (!node) return;
     if (!node.open) node.showModal();
 
-    // Fallback light-dismiss for browsers without <dialog closedby="any">
     const handleBackdropClick = (event) => {
       if ('closedBy' in HTMLDialogElement.prototype) return;
       if (event.target !== node) return;
@@ -140,21 +140,9 @@ export function Dialogs({
     };
   }, [close, requestClose]);
 
-  const { prefs, moves } = session;
-  const titles = { new: 'Новая партия', settings: 'Настройки святилища' };
+  const { prefs } = session;
+  const titles = { new: 'Новая сага', settings: 'Настройки' };
   const Icon = type === 'new' ? Sword : SlidersHorizontal;
-
-  function handleImport(e) {
-    e.preventDefault();
-    if (!sagaInput.trim()) return;
-    const ok = onImportSaga(sagaInput.trim());
-    if (!ok) {
-      setSagaError('Не удалось прочитать код партии. Проверьте ссылку или строку #saga=…');
-    } else {
-      setSagaError('');
-      requestClose();
-    }
-  }
 
   return (
     <dialog
@@ -163,192 +151,169 @@ export function Dialogs({
       aria-labelledby="dialog-title"
       className="dialog"
     >
-      <div className="dialog-top">
-        <Icon size={22} weight="duotone" aria-hidden="true" />
-        <button type="button" className="icon-button" aria-label="Закрыть окно" onClick={requestClose} autoFocus>
-          <X size={20} aria-hidden="true" />
-        </button>
-      </div>
+      <TornEdge position="top" className="dialog-torn-top" />
 
-      <h2 id="dialog-title">{titles[type]}</h2>
-
-      {type === 'new' && (
-        <>
-          <h3>Режим игры</h3>
-          <div className="mode-choice" role="group" aria-label="Режим игры">
-            <button
-              type="button"
-              className={mode === 'ai' ? 'chosen' : ''}
-              aria-pressed={mode === 'ai'}
-              onClick={() => setMode('ai')}
-            >
-              <Robot size={18} weight="duotone" aria-hidden="true" />
-              <span>
-                <b>Против ИИ</b>
-                <small>4 уровня тактики</small>
-              </span>
-            </button>
-            <button
-              type="button"
-              className={mode === 'local' ? 'chosen' : ''}
-              aria-pressed={mode === 'local'}
-              onClick={() => setMode('local')}
-            >
-              <Users size={18} weight="duotone" aria-hidden="true" />
-              <span>
-                <b>Вдвоём за доской</b>
-                <small>На одном экране</small>
-              </span>
-            </button>
-          </div>
-
-          {mode === 'ai' && (
-            <>
-              <h3>Ваша сторона</h3>
-              <div className="side-choice">
-                {[
-                  [RAIDER, 'Нападающие', '24 фигуры · окружить короля'],
-                  [GUARD, 'Защитники', '12 + король · прорыв в угол'],
-                ].map(([id, title, goal]) => (
-                  <button
-                    type="button"
-                    key={id}
-                    aria-pressed={side === id}
-                    className={side === id ? 'chosen' : ''}
-                    onClick={() => setSide(id)}
-                  >
-                    <img
-                      className="choice-portrait"
-                      src={asset(id === RAIDER ? 'raider-portrait.webp' : 'guard-portrait.webp')}
-                      alt=""
-                    />
-                    <b>{title}</b>
-                    <small>{goal}</small>
-                    {side === id && <Check className="chosen-check" size={15} aria-hidden="true" />}
-                  </button>
-                ))}
-              </div>
-
-              <h3>Сложность ИИ</h3>
-              <LevelPicker level={level} onChange={setLevel} />
-              <p className="caption">{LEVELS.find((l) => l.id === level)?.description}</p>
-            </>
-          )}
-
-          {moves.length > 0 && (
-            <p className="replacement">
-              Текущая летопись ({moves.length} {moves.length === 1 ? 'ход' : moves.length < 5 ? 'хода' : 'ходов'}) будет заменена новой партией.
-            </p>
-          )}
-
-          <button
-            type="button"
-            className="primary dialog-action"
-            onClick={() => {
-              onStart(side, level, mode);
-              requestClose();
-            }}
-          >
-            Начать партию <CaretRight aria-hidden="true" />
+      <div className="dialog-body">
+        <div className="dialog-top">
+          <span className="dialog-emblem">
+            <ForgedCrest className="dialog-crest-img" />
+            <Icon size={20} weight="duotone" aria-hidden="true" />
+          </span>
+          <button type="button" className="icon-button" aria-label="Закрыть окно" onClick={requestClose} autoFocus>
+            <X size={20} aria-hidden="true" />
           </button>
+        </div>
 
-          <form className="saga-import" onSubmit={handleImport}>
-            <label htmlFor="saga-code">
-              <LinkSimple size={14} aria-hidden="true" /> Загрузить партию по ссылке или коду
-            </label>
-            <div className="saga-import-row">
-              <input
-                id="saga-code"
-                type="text"
-                placeholder="Вставьте #saga=…"
-                value={sagaInput}
-                onChange={(e) => {
-                  setSagaInput(e.target.value);
-                  if (sagaError) setSagaError('');
-                }}
-              />
-              <button type="submit" className="secondary" disabled={!sagaInput.trim()}>
-                Открыть
+        <h2 id="dialog-title">{titles[type]}</h2>
+
+        {type === 'new' && (
+          <>
+            <h3>Режим игры</h3>
+            <div className="mode-choice" role="group" aria-label="Режим игры">
+              <button
+                type="button"
+                className={mode === 'ai' ? 'chosen' : ''}
+                aria-pressed={mode === 'ai'}
+                onClick={() => setMode('ai')}
+              >
+                <Robot size={18} weight="duotone" aria-hidden="true" />
+                <span>
+                  <b>Против ИИ</b>
+                  <small>4 уровня сложности</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className={mode === 'local' ? 'chosen' : ''}
+                aria-pressed={mode === 'local'}
+                onClick={() => setMode('local')}
+              >
+                <Users size={18} weight="duotone" aria-hidden="true" />
+                <span>
+                  <b>Вдвоём</b>
+                  <small>На одном экране</small>
+                </span>
               </button>
             </div>
-            {sagaError && <p className="saga-error" role="alert">{sagaError}</p>}
-          </form>
-        </>
-      )}
 
-      {type === 'settings' && (
-        <>
-          {session.mode === 'ai' && (
-            <>
-              <h3>Сложность ИИ</h3>
-              <LevelPicker level={session.level} onChange={onLevel} />
-              <p className="caption">{LEVELS.find((l) => l.id === session.level)?.description}</p>
-            </>
-          )}
+            {mode === 'ai' && (
+              <>
+                <h3>Ваша сторона</h3>
+                <div className="side-choice">
+                  {[
+                    [RAIDER, 'Нападающие', '24 фишки · окружить короля'],
+                    [GUARD, 'Защитники', '12 + король · прорыв в угол'],
+                  ].map(([id, title, goal]) => (
+                    <button
+                      type="button"
+                      key={id}
+                      aria-pressed={side === id}
+                      className={side === id ? 'chosen' : ''}
+                      onClick={() => setSide(id)}
+                    >
+                      <img
+                        className="choice-portrait"
+                        src={asset(id === RAIDER ? 'portrait-raider.webp' : 'portrait-guard.webp')}
+                        alt=""
+                      />
+                      <b>{title}</b>
+                      <small>{goal}</small>
+                      {side === id && <Check className="chosen-check" size={15} aria-hidden="true" />}
+                    </button>
+                  ))}
+                </div>
 
-          <div className="settings-list">
-            {[
-              ['music', 'Музыка', '«Через перевал» · северная лира и свирель'],
-              ['sound', 'Акустика фишек', 'Многослойный стук камня, взятия и звон короны'],
-              ['ambient', 'Ветер святилища', 'Тихий шум хвойного перевала (при включённом звуке)'],
-              ['particles', 'Туман и светлячки', 'Плавная дымка по краям лесной поляны'],
-              ['hints', 'Подсветка ходов', 'Показывать доступные клетки при выборе'],
-              ['evalBar', 'Шкала перевеса', 'Оценка позиции между нападающими и защитой'],
-              ['threatRadar', 'Радар угроз короля', 'Пути побега в углы и уязвимые фигуры'],
-              ['coords', 'Координаты поля', 'Буквы A–K и цифры 1–11 вокруг доски'],
-            ].map(([key, title, desc]) => (
-              <label
-                key={key}
-                className="setting-switch"
-                data-audio-control={key === 'music' ? true : undefined}
-              >
-                <span>
-                  <b>{title}</b>
-                  <small>{desc}</small>
-                </span>
-                <input
-                  type="checkbox"
-                  {...({ switch: '' })}
-                  checked={!!prefs[key]}
-                  onChange={() => onPref(key)}
-                />
-              </label>
-            ))}
-          </div>
+                <h3>Сложность ИИ</h3>
+                <LevelPicker level={level} onChange={setLevel} />
+                <p className="caption">{LEVELS.find((l) => l.id === level)?.description}</p>
+              </>
+            )}
 
-          <label className="volume">
-            <span>
-              Громкость музыки <output>{prefs.volume}%</output>
-            </span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              aria-label="Громкость музыки"
-              value={prefs.volume}
-              onChange={(e) => onVolume(Number(e.target.value))}
-            />
-          </label>
+            <ForgedButton
+              variant="primary"
+              className="dialog-action"
+              onClick={() => {
+                onStart(side, level, mode);
+                requestClose();
+              }}
+            >
+              Начать партию <CaretRight aria-hidden="true" />
+            </ForgedButton>
+          </>
+        )}
 
-          <label className="volume">
-            <span>
-              Громкость эффектов <output>{prefs.sfxVolume}%</output>
-            </span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              aria-label="Громкость эффектов"
-              value={prefs.sfxVolume}
-              onChange={(e) => onSfxVolume(Number(e.target.value))}
-            />
-          </label>
+        {type === 'settings' && (
+          <>
+            {session.mode === 'ai' && (
+              <>
+                <h3>Сложность ИИ</h3>
+                <LevelPicker level={session.level} onChange={onLevel} />
+                <p className="caption">{LEVELS.find((l) => l.id === session.level)?.description}</p>
+              </>
+            )}
 
-          <button type="button" className="secondary wide" onClick={requestClose}>
-            Готово
-          </button>
-        </>
-      )}
+            <div className="settings-list">
+              {[
+                ['music', 'Музыка', 'Северная лира и фоновая мелодия'],
+                ['sound', 'Звуки игры', 'Фишки, столкновения клинков и фанфары'],
+                ['hints', 'Подсветка ходов', 'Показывать доступные клетки при выборе'],
+              ].map(([key, title, desc]) => (
+                <label
+                  key={key}
+                  className="setting-switch"
+                  data-audio-control={key === 'music' ? true : undefined}
+                >
+                  <span>
+                    <b>{title}</b>
+                    <small>{desc}</small>
+                  </span>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    aria-checked={!!prefs[key]}
+                    checked={!!prefs[key]}
+                    onChange={() => onPref(key)}
+                  />
+                </label>
+              ))}
+            </div>
+
+            <label className="volume">
+              <span>
+                Громкость музыки <output>{prefs.volume}%</output>
+              </span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                aria-label="Громкость музыки"
+                value={prefs.volume}
+                onChange={(e) => onVolume(Number(e.target.value))}
+              />
+            </label>
+
+            <label className="volume">
+              <span>
+                Громкость звуков <output>{prefs.sfxVolume}%</output>
+              </span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                aria-label="Громкость звуков"
+                value={prefs.sfxVolume}
+                onChange={(e) => onSfxVolume(Number(e.target.value))}
+              />
+            </label>
+
+            <ForgedButton variant="primary" className="wide" onClick={requestClose}>
+              Готово
+            </ForgedButton>
+          </>
+        )}
+      </div>
+
+      <TornEdge position="bottom" className="dialog-torn-bottom" />
     </dialog>
   );
 }

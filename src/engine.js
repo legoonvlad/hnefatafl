@@ -90,6 +90,141 @@ export function allMoves(board, turn) {
   return moves;
 }
 
+function shieldWallCaptures(board, to, turn) {
+  const enemy = other(turn);
+  const r = Math.floor(to / SIZE);
+  const c = to % SIZE;
+  const captured = [];
+  const pushUnique = (sq) => {
+    if (board[sq] !== KING && !captured.includes(sq)) captured.push(sq);
+  };
+
+  // Case A: `to` lands on the edge itself, flanking an enemy row/column
+  const edges = [];
+  if (r === 0) edges.push({ inward: SIZE, step: 1, min: 0, max: 10 });
+  if (r === SIZE - 1) edges.push({ inward: -SIZE, step: 1, min: r * SIZE, max: r * SIZE + 10 });
+  if (c === 0) edges.push({ inward: 1, step: SIZE, min: 0, max: 110 });
+  if (c === SIZE - 1) edges.push({ inward: -1, step: SIZE, min: c, max: 110 + c });
+
+  for (const { inward, step, min, max } of edges) {
+    for (const dir of [-step, step]) {
+      const run = [];
+      let sq = to + dir;
+      while (sq >= min && sq <= max && sideOf(board[sq]) === enemy) {
+        run.push(sq);
+        sq += dir;
+      }
+      if (run.length < 2 || sq < min || sq > max) continue;
+      if (sideOf(board[sq]) !== turn && !CORNERS.has(sq)) continue;
+      if (run.every((s) => sideOf(board[s + inward]) === turn)) {
+        for (const s of run) pushUnique(s);
+      }
+    }
+  }
+
+  // Case B: `to` lands on the inward adjacent line, closing the front of an already-flanked edge wall
+  const inwardLines = [];
+  if (r === 1) inwardLines.push({ edgeSq: to - SIZE, inward: SIZE, step: 1, min: 0, max: 10 });
+  if (r === SIZE - 2) inwardLines.push({ edgeSq: to + SIZE, inward: -SIZE, step: 1, min: (SIZE - 1) * SIZE, max: (SIZE - 1) * SIZE + 10 });
+  if (c === 1) inwardLines.push({ edgeSq: to - 1, inward: 1, step: SIZE, min: 0, max: 110 });
+  if (c === SIZE - 2) inwardLines.push({ edgeSq: to + 1, inward: -1, step: SIZE, min: SIZE - 1, max: 110 + SIZE - 1 });
+
+  for (const { edgeSq, inward, step, min, max } of inwardLines) {
+    if (sideOf(board[edgeSq]) !== enemy) continue;
+    let start = edgeSq;
+    while (start - step >= min && sideOf(board[start - step]) === enemy) start -= step;
+    let end = edgeSq;
+    while (end + step <= max && sideOf(board[end + step]) === enemy) end += step;
+
+    const run = [];
+    for (let s = start; s <= end; s += step) run.push(s);
+    if (run.length < 2) continue;
+
+    const leftEnd = start - step;
+    const rightEnd = end + step;
+    if (leftEnd < min || rightEnd > max) continue;
+    const isBracket = (sq) => sideOf(board[sq]) === turn || CORNERS.has(sq);
+    if (!isBracket(leftEnd) || !isBracket(rightEnd)) continue;
+
+    if (run.every((s) => sideOf(board[s + inward]) === turn)) {
+      for (const s of run) pushUnique(s);
+    }
+  }
+
+  return captured;
+}
+
+function isEncircled(board) {
+  const visited = new Uint8Array(CELLS);
+  const queue = [];
+  for (let i = 0; i < CELLS; i++) {
+    const r = Math.floor(i / SIZE);
+    const c = i % SIZE;
+    if ((r === 0 || r === SIZE - 1 || c === 0 || c === SIZE - 1) && board[i] !== RAIDER) {
+      visited[i] = 1;
+      queue.push(i);
+    }
+  }
+  for (let q = 0; q < queue.length; q++) {
+    const sq = queue[q];
+    if (sideOf(board[sq]) === GUARD) return false;
+    for (const [n] of rays[sq]) {
+      if (n !== undefined && !visited[n] && board[n] !== RAIDER) {
+        visited[n] = 1;
+        queue.push(n);
+      }
+    }
+  }
+  return true;
+}
+
+function isEdgeFort(board) {
+  const king = board.indexOf(KING);
+  if (king < 0 || CORNERS.has(king)) return false;
+  const kr = Math.floor(king / SIZE);
+  const kc = king % SIZE;
+  if (kr !== 0 && kr !== SIZE - 1 && kc !== 0 && kc !== SIZE - 1) return false;
+
+  const pocket = new Set([king]);
+  const queue = [king];
+  const wall = new Set();
+
+  for (let q = 0; q < queue.length; q++) {
+    const sq = queue[q];
+    if (pocket.size > 16) return false;
+    for (const [n] of rays[sq]) {
+      if (n === undefined) continue;
+      if (board[n] === EMPTY || board[n] === KING) {
+        if (!pocket.has(n)) {
+          pocket.add(n);
+          queue.push(n);
+        }
+      } else if (board[n] === GUARD) {
+        wall.add(n);
+      } else {
+        return false; // Raider touches fort interior
+      }
+    }
+  }
+
+  // Must have at least 1 empty adjacent square for King to move back and forth
+  if (pocket.size < 2 || wall.size < 3) return false;
+
+  // Verify every guard in the fort wall is uncapturable along at least one orthogonal axis
+  for (const g of wall) {
+    const up = g >= SIZE ? g - SIZE : undefined;
+    const down = g < SIZE * (SIZE - 1) ? g + SIZE : undefined;
+    const left = g % SIZE > 0 ? g - 1 : undefined;
+    const right = g % SIZE < SIZE - 1 ? g + 1 : undefined;
+    const isProtected = (n) =>
+      n === undefined || board[n] === GUARD || board[n] === KING || pocket.has(n);
+    const safeV = isProtected(up) && isProtected(down);
+    const safeH = isProtected(left) && isProtected(right);
+    if (!safeV && !safeH) return false;
+  }
+  return true;
+}
+
 // The caller has already checked the move. The search uses the same captures as the UI.
 export function advance(state, move) {
   const { from, to } = move;
@@ -105,6 +240,9 @@ export function advance(state, move) {
     const hostileSquare = !board[support] && (support === THRONE || CORNERS.has(support));
     if (sideOf(board[support]) === turn || hostileSquare) captures.push(victim);
   }
+  for (const sw of shieldWallCaptures(board, to, turn)) {
+    if (!captures.includes(sw)) captures.push(sw);
+  }
   for (const victim of captures) board[victim] = EMPTY;
 
   let result = null;
@@ -113,11 +251,11 @@ export function advance(state, move) {
   }
   if (turn === RAIDER) {
     const king = board.indexOf(KING);
-    // On the edge, only the three on-board directions have to be closed.
+    // Copenhagen Rule 8: 4 attackers, or 3 attackers + empty throne (edge does NOT count).
     if (
       king >= 0 &&
       rays[king].some((line) => line[0] === to) &&
-      rays[king].every(([n]) => n === undefined || board[n] === RAIDER || (n === THRONE && !board[n]))
+      rays[king].every(([n]) => n !== undefined && (board[n] === RAIDER || (n === THRONE && !board[n])))
     ) {
       board[king] = EMPTY;
       captures.push(king);
@@ -137,6 +275,12 @@ export function playPosition(state, move) {
     return null;
   }
   const next = advance(state, move);
+  if (!next.result && state.turn === RAIDER && isEncircled(next.board)) {
+    next.result = { winner: RAIDER, reason: 'encircled' };
+  }
+  if (!next.result && state.turn === GUARD && isEdgeFort(next.board)) {
+    next.result = { winner: GUARD, reason: 'edgefort' };
+  }
   if (!next.result && !allMoves(next.board, next.turn).length) {
     next.result = { winner: state.turn, reason: 'blocked' };
   }
@@ -160,9 +304,9 @@ export function analyzeThreats(state) {
     const openDirs = [];
     for (const line of rays[kingSquare]) {
       const adj = line[0];
-      if (adj === undefined || board[adj] === RAIDER || (adj === THRONE && !board[adj])) {
+      if (adj !== undefined && (board[adj] === RAIDER || (adj === THRONE && !board[adj]))) {
         kingSurroundCount++;
-      } else if (!board[adj]) {
+      } else if (adj !== undefined && !board[adj]) {
         openDirs.push(adj);
       }
       // Check 1-move corner escape along this ray
@@ -268,6 +412,43 @@ function fromBase64Url(str) {
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return bytes;
+}
+
+export function encodePosition(state, human = RAIDER, level = 'medium', mode = 'ai') {
+  const levelIdx = Math.max(0, LEVEL_IDS.indexOf(level));
+  const flags =
+    (state.turn === GUARD ? 1 : 0) |
+    (human === GUARD ? 2 : 0) |
+    (mode === 'local' ? 4 : 0) |
+    ((levelIdx & 3) << 3);
+  let out = 'p1.' + ALPHABET[flags];
+  for (let i = 0; i < CELLS; i += 3) {
+    out += ALPHABET[state.board[i] | ((state.board[i + 1] ?? 0) << 2) | ((state.board[i + 2] ?? 0) << 4)];
+  }
+  return out;
+}
+
+export function decodePosition(encoded) {
+  if (!encoded || typeof encoded !== 'string') return null;
+  const s = encoded.trim();
+  if (!s.startsWith('p1.') || s.length !== 45) return null;
+  const flags = ALPHABET.indexOf(s[3]);
+  if (flags < 0) return null;
+  const turn = (flags & 1) ? GUARD : RAIDER;
+  const human = (flags & 2) ? GUARD : RAIDER;
+  const mode = (flags & 4) ? 'local' : 'ai';
+  const level = LEVEL_IDS[(flags >> 3) & 3] || 'medium';
+  const board = new Uint8Array(CELLS);
+  let idx = 0;
+  for (let c = 4; c < s.length; c++) {
+    const v = ALPHABET.indexOf(s[c]);
+    if (v < 0) return null;
+    if (idx < CELLS) board[idx++] = v & 3;
+    if (idx < CELLS) board[idx++] = (v >> 2) & 3;
+    if (idx < CELLS) board[idx++] = (v >> 4) & 3;
+  }
+  if (board.indexOf(KING) < 0) return null;
+  return { state: { board, turn, last: null, result: null }, human, mode, level };
 }
 
 export function encodeSaga(moves, human = RAIDER, level = 'medium', mode = 'ai') {

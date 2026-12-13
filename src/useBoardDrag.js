@@ -66,8 +66,10 @@ export function useBoardDrag({
     const grid = gridRef.current;
     if (!grid) return;
     const gridRect = grid.getBoundingClientRect();
-    const cellW = gridRect.width / SIZE;
-    const cellH = gridRect.height / SIZE;
+    const cellRects = Array.from(grid.children, (el) => el.getBoundingClientRect());
+    const sourceRect = cellRects[square] || e.currentTarget.getBoundingClientRect();
+    const cellW = sourceRect.width || gridRect.width / SIZE;
+    const cellH = sourceRect.height || gridRect.height / SIZE;
     const legal = new Set(targets(curBoard, square));
 
     drag.current = {
@@ -76,6 +78,8 @@ export function useBoardDrag({
       piece,
       legal,
       sourceEl: e.currentTarget,
+      sourceRect,
+      cellRects,
       startX: e.clientX,
       startY: e.clientY,
       gridRect,
@@ -114,10 +118,10 @@ export function useBoardDrag({
         ghost.innerHTML = '';
         const clone = tokenEl.cloneNode(true);
         ghost.appendChild(clone);
-        const col = d.square % SIZE;
-        const row = Math.floor(d.square / SIZE);
-        ghost.style.left = `${col * (100 / SIZE)}%`;
-        ghost.style.top = `${row * (100 / SIZE)}%`;
+        ghost.style.left = `${(d.sourceRect.left - d.gridRect.left).toFixed(1)}px`;
+        ghost.style.top = `${(d.sourceRect.top - d.gridRect.top).toFixed(1)}px`;
+        ghost.style.width = `${d.sourceRect.width.toFixed(1)}px`;
+        ghost.style.height = `${d.sourceRect.height.toFixed(1)}px`;
         ghost.hidden = false;
       }
     }
@@ -158,10 +162,15 @@ export function useBoardDrag({
       ghost.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.08)`;
     }
 
-    // Determine hovered legal square
-    const col = Math.floor((e.clientX - d.gridRect.left) / d.cellW);
-    const row = Math.floor((e.clientY - d.gridRect.top) / d.cellH);
-    const hovered = col >= 0 && col < SIZE && row >= 0 && row < SIZE ? row * SIZE + col : null;
+    // Determine hovered legal square using exact measured cell rects
+    let hovered = null;
+    for (let idx = 0; idx < d.cellRects.length; idx++) {
+      const r = d.cellRects[idx];
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+        hovered = idx;
+        break;
+      }
+    }
     const validAim = hovered !== null && d.legal.has(hovered) ? hovered : null;
 
     if (validAim !== d.aimSquare) {
@@ -198,12 +207,10 @@ export function useBoardDrag({
 
     let releaseOffset = null;
     if (wasActive && aim !== null) {
-      const fromCol = from % SIZE;
-      const fromRow = Math.floor(from / SIZE);
-      const toCol = aim % SIZE;
-      const toRow = Math.floor(aim / SIZE);
-      const dxFromCenter = (d.lastDx ?? 0) - (toCol - fromCol) * d.cellW;
-      const dyFromCenter = (d.lastDy ?? 0) - (toRow - fromRow) * d.cellH;
+      const srcR = d.sourceRect;
+      const dstR = d.cellRects[aim] || srcR;
+      const dxFromCenter = (d.lastDx ?? 0) - ((dstR.left + dstR.width / 2) - (srcR.left + srcR.width / 2));
+      const dyFromCenter = (d.lastDy ?? 0) - ((dstR.top + dstR.height / 2) - (srcR.top + srcR.height / 2));
       releaseOffset = { dx: dxFromCenter, dy: dyFromCenter, vx, vy };
     }
 

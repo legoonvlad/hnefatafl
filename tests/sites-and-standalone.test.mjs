@@ -1,55 +1,52 @@
-import assert from 'node:assert/strict';
-import { access, readFile } from 'node:fs/promises';
 import test from 'node:test';
-import worker from '../worker/index.js';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-test('worker serves existing static assets without fallback', async () => {
-  const calls = [];
-  const response = await worker.fetch(new Request('https://example.test/assets/app.js'), {
-    ASSETS: {
-      fetch: async (request) => {
-        calls.push(new URL(request.url).pathname);
-        return new Response('asset', { status: 200 });
-      },
-    },
-  });
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const distClient = path.join(root, 'dist', 'client');
+const distServer = path.join(root, 'dist', 'server');
+const distHosting = path.join(root, 'dist', '.openai', 'hosting.json');
+const standalonePath = path.resolve(root, '..', 'Играть-v3.html');
 
-  assert.equal(response.status, 200);
-  assert.deepEqual(calls, ['/assets/app.js']);
+test('dist build artifacts exist for client, server and hosting', () => {
+  assert.equal(fs.existsSync(path.join(distClient, 'index.html')), true);
+  assert.equal(fs.existsSync(path.join(distServer, 'index.js')), true);
+  assert.equal(fs.existsSync(distHosting), true);
+
+  const assets = fs.readdirSync(path.join(distClient, 'assets'));
+  assert.ok(assets.some((f) => /^ai\.worker-.+\.js$/.test(f)));
+  assert.ok(assets.includes('board-barrow.webp'));
+  assert.ok(assets.includes('token-king.webp'));
+  assert.ok(assets.includes('logo-crest.webp'));
+  assert.ok(assets.includes('swords-clash.webp'));
+  for (let i = 1; i <= 5; i++) {
+    assert.ok(assets.includes(`sword-clash-${i}.ogg`));
+  }
 });
 
-test('worker falls back to index.html for unknown app routes', async () => {
-  const calls = [];
-  const response = await worker.fetch(
-    new Request('https://example.test/saga/preview', { headers: { accept: 'text/html' } }),
-    {
-      ASSETS: {
-        fetch: async (request) => {
-          const url = new URL(request.url);
-          calls.push(url.pathname + url.search);
-          return new Response(url.pathname === '/index.html' ? 'app' : 'missing', {
-            status: url.pathname === '/index.html' ? 200 : 404,
-          });
-        },
-      },
-    }
-  );
-
-  assert.equal(response.status, 200);
-  assert.deepEqual(calls, ['/saga/preview', '/index.html']);
-});
-
-test('emits Sites packaging files and self-contained Играть-v2.html', async () => {
-  await access(new URL('../dist/client/index.html', import.meta.url));
-  await access(new URL('../dist/server/index.js', import.meta.url));
-  await access(new URL('../dist/.openai/hosting.json', import.meta.url));
-
-  const standaloneUrl = new URL('../../Играть-v2.html', import.meta.url);
-  await access(standaloneUrl);
-  const html = await readFile(standaloneUrl, 'utf8');
+test('standalone Играть-v3.html embeds all core Nano Banana 3 assets and inline bundle', () => {
+  assert.equal(fs.existsSync(standalonePath), true);
+  const html = fs.readFileSync(standalonePath, 'utf8');
   assert.ok(html.includes('window.__HNEFATAFL_OFFLINE__'));
-  assert.ok(!/<link[^>]+rel="stylesheet"[^>]+href=/i.test(html));
-  assert.ok(!/<script[^>]+src="/i.test(html));
-  assert.ok(html.includes('sanctuary.webp'));
-  assert.ok(html.includes('mountain-pass.ogg'));
+  assert.ok(html.includes('window.__HNEFATAFL_OFFLINE__.workerUrl'));
+  assert.ok(html.includes('board-barrow.webp'));
+  assert.ok(html.includes('token-king.webp'));
+  assert.ok(html.includes('logo-crest.webp'));
+  assert.ok(html.includes('swords-clash.webp'));
+  for (let i = 1; i <= 5; i++) {
+    assert.ok(html.includes(`sword-clash-${i}.ogg`));
+  }
+  assert.ok(!html.includes('src="./assets/'));
+  assert.equal((html.match(/<\/body>/gi) || []).length, 1);
+  assert.equal((html.match(/<\/html>/gi) || []).length, 1);
+
+  const assets = fs.readdirSync(path.join(distClient, 'assets'));
+  const jsFile = assets.find((f) => /^index-.+\.js$/.test(f));
+  assert.ok(jsFile);
+  const builtJs = fs.readFileSync(path.join(distClient, 'assets', jsFile), 'utf8').replace(/<\/script/gi, '<\\/script');
+  const modMatch = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+  assert.ok(modMatch);
+  assert.equal(modMatch[1], builtJs);
 });

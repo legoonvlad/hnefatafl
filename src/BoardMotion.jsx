@@ -1,22 +1,32 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { RAIDER, SIZE } from './engine.js';
+import { getCellRectPct } from './session.js';
+import { asset } from './assets.js';
 import './board-motion.css';
 
 const reducedQuery = '(prefers-reduced-motion: reduce)';
 const glideCurve = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const settleCurve = 'cubic-bezier(0.19, 0.85, 0.3, 1)';
-const squareSize = 100 / SIZE;
+const SWORD_FRAMES = 20;
+const SWORD_STEP_END = -((SWORD_FRAMES - 1) / SWORD_FRAMES) * 100;
+const CAPTURE_DURATION = 680;
+const SWORD_PLAY_MS = 520;
 
 function coordinates(square) {
   return [square % SIZE, Math.floor(square / SIZE)];
 }
 
-function cellPosition(square) {
-  const [column, row] = coordinates(square);
-  return { left: column * squareSize + '%', top: row * squareSize + '%' };
+function cellPosition(theme, square) {
+  const r = getCellRectPct(theme, square);
+  return {
+    left: `${r.left}%`,
+    top: `${r.top}%`,
+    width: `${r.width}%`,
+    height: `${r.height}%`,
+  };
 }
 
-function glideDuration(motion) {
+export function glideDuration(motion) {
   if (motion?.releaseOffset) {
     const speed = Math.hypot(motion.releaseOffset.vx || 0, motion.releaseOffset.vy || 0);
     return speed > 700 ? 150 : 210;
@@ -29,8 +39,8 @@ function glideDuration(motion) {
 
 export function motionDuration(motion, reduced = typeof window !== 'undefined' && window.matchMedia(reducedQuery).matches) {
   if (!motion) return 0;
-  if (reduced) return 90;
-  return glideDuration(motion) + (motion.captures?.length ? 160 : 90);
+  if (reduced) return motion.captures?.length ? 260 : 90;
+  return glideDuration(motion) + (motion.captures?.length ? CAPTURE_DURATION : 90);
 }
 
 function sealTone(piece) {
@@ -45,28 +55,32 @@ export function SelectionSeal({ piece }) {
   );
 }
 
-function pathGeometry(from, to) {
-  const [x, y] = coordinates(from);
-  const [endX, endY] = coordinates(to);
-  const horizontal = y === endY;
+function pathGeometry(theme, from, to) {
+  const fromR = getCellRectPct(theme, from);
+  const toR = getCellRectPct(theme, to);
+  const horizontal = Math.floor(from / SIZE) === Math.floor(to / SIZE);
+  const minX = Math.min(fromR.cx, toR.cx);
+  const minY = Math.min(fromR.cy, toR.cy);
+  const spanX = Math.abs(toR.cx - fromR.cx);
+  const spanY = Math.abs(toR.cy - fromR.cy);
   return {
     horizontal,
-    dx: (x - endX) * 100,
-    dy: (y - endY) * 100,
+    dx: ((fromR.cx - toR.cx) / toR.width) * 100,
+    dy: ((fromR.cy - toR.cy) / toR.height) * 100,
     style: {
-      left: (Math.min(x, endX) + 0.5) * squareSize + '%',
-      top: (Math.min(y, endY) + 0.5) * squareSize + '%',
-      [horizontal ? 'width' : 'height']: (Math.abs(x - endX) + Math.abs(y - endY)) * squareSize + '%',
-      transformOrigin: horizontal ? (endX > x ? 'left' : 'right') : (endY > y ? 'top' : 'bottom'),
+      left: `${minX}%`,
+      top: `${minY}%`,
+      [horizontal ? 'width' : 'height']: `${horizontal ? spanX : spanY}%`,
+      transformOrigin: horizontal ? (toR.cx > fromR.cx ? 'left' : 'right') : (toR.cy > fromR.cy ? 'top' : 'bottom'),
     },
   };
 }
 
 /**
  * Renders animated flight, drag-release spring settle, arrival ring, and capture fade
- * over the 11x11 grid. Fully interruptible on undo or chronicle scrub.
+ * over the 11x11 grid. Fully interruptible on undo.
  */
-export function BoardMotion({ gridRef, motion, Token }) {
+export function BoardMotion({ gridRef, motion, Token, theme }) {
   const layer = useRef(null);
 
   useLayoutEffect(() => {
@@ -83,7 +97,7 @@ export function BoardMotion({ gridRef, motion, Token }) {
     const actor = overlay.querySelector('.flight-piece');
     const impact = overlay.querySelector('.arrival-ring');
     const trail = overlay.querySelector('.flight-trail');
-    const { dx, dy, horizontal } = pathGeometry(motion.from, motion.to);
+    const { dx, dy, horizontal } = pathGeometry(theme, motion.from, motion.to);
 
     function animate(node, frames, timing) {
       if (!node) return;
@@ -170,23 +184,74 @@ export function BoardMotion({ gridRef, motion, Token }) {
           { opacity: 0.9, transform: 'scale(0.96)', offset: 0.28 },
           { opacity: 0, transform: 'scale(1.16)' },
         ],
-        { delay: Math.max(0, flight - 35), duration: Math.max(80, total - flight + 35), easing: settleCurve }
+        { delay: Math.max(0, flight - 35), duration: 125, easing: settleCurve }
       );
     }
 
+    const captureDelay = reduced ? 0 : Math.max(0, flight - 30);
     for (const ghost of overlay.querySelectorAll('.capture-ghost')) {
-      const fade = reduced
-        ? [{ opacity: 1 }, { opacity: 0 }]
-        : [
-            { opacity: 1, transform: 'scale(1)' },
-            { opacity: 0.88, transform: 'scale(1.04)', offset: 0.22 },
-            { opacity: 0, transform: 'scale(0.76)' },
-          ];
-      animate(ghost, fade, {
-        delay: reduced ? 0 : Math.max(0, flight - 20),
-        duration: reduced ? total : 175,
-        easing: settleCurve,
-      });
+      const tokenEl = ghost.querySelector('.medallion');
+      const swordsWrap = ghost.querySelector('.capture-swords');
+      const swordsStrip = ghost.querySelector('.capture-swords-strip');
+
+      animate(
+        tokenEl,
+        reduced
+          ? [{ opacity: 1 }, { opacity: 0 }]
+          : [
+              { opacity: 1, transform: 'scale(1)' },
+              { opacity: 1, transform: 'scale(1)', offset: 0.48 },
+              { opacity: 0.92, transform: 'scale(1.06)', offset: 0.58 },
+              { opacity: 0, transform: 'scale(0.68)', offset: 0.88 },
+              { opacity: 0, transform: 'scale(0.68)' },
+            ],
+        {
+          delay: captureDelay,
+          duration: reduced ? total : CAPTURE_DURATION,
+          easing: settleCurve,
+        }
+      );
+
+      animate(
+        swordsWrap,
+        reduced
+          ? [
+              { opacity: 0 },
+              { opacity: 1, offset: 0.18 },
+              { opacity: 1, offset: 0.72 },
+              { opacity: 0 },
+            ]
+          : [
+              { opacity: 0, transform: 'scale(0.88)' },
+              { opacity: 1, transform: 'scale(1)', offset: 0.08 },
+              { opacity: 1, transform: 'scale(1.07)', offset: 0.58 },
+              { opacity: 1, transform: 'scale(1)', offset: 0.78 },
+              { opacity: 0, transform: 'scale(0.95)' },
+            ],
+        {
+          delay: captureDelay,
+          duration: reduced ? total : CAPTURE_DURATION,
+          easing: 'ease-out',
+        }
+      );
+
+      animate(
+        swordsStrip,
+        reduced
+          ? [
+              { transform: `translate3d(${SWORD_STEP_END}%, 0, 0)` },
+              { transform: `translate3d(${SWORD_STEP_END}%, 0, 0)` },
+            ]
+          : [
+              { transform: 'translate3d(0%, 0, 0)' },
+              { transform: `translate3d(${SWORD_STEP_END}%, 0, 0)` },
+            ],
+        {
+          delay: captureDelay,
+          duration: reduced ? total : SWORD_PLAY_MS,
+          easing: reduced ? 'linear' : `steps(${SWORD_FRAMES - 1}, end)`,
+        }
+      );
     }
 
     const timer = window.setTimeout(finish, total);
@@ -199,15 +264,18 @@ export function BoardMotion({ gridRef, motion, Token }) {
   }, [gridRef, motion]);
 
   if (!motion) return null;
-  const { horizontal, style } = pathGeometry(motion.from, motion.to);
-  const destination = cellPosition(motion.to);
+  const { horizontal, style } = pathGeometry(theme, motion.from, motion.to);
+  const destination = cellPosition(theme, motion.to);
 
   return (
     <div ref={layer} className={'board-motion ' + sealTone(motion.piece)} aria-hidden="true" hidden>
       <i className={'flight-trail ' + (horizontal ? 'across' : 'along')} style={style} />
       {(motion.captures || []).map(({ square, piece }) => (
-        <span key={square} className="motion-square capture-ghost" style={cellPosition(square)}>
+        <span key={square} className="motion-square capture-ghost" style={cellPosition(theme, square)}>
           <Token piece={piece} />
+          <span className="capture-swords" aria-hidden="true">
+            <img className="capture-swords-strip" src={asset('swords-clash.webp')} alt="" draggable="false" />
+          </span>
         </span>
       ))}
       <span className="motion-square" style={destination}>

@@ -1,0 +1,110 @@
+[
+  {
+    "name": "board_twilight",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v2\\concepts of board\\Иллюстрация_без_названия.png",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v2\\concepts of board\\Gemini_Generated_Image_25cg1225cg1225cg.jpeg",
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313826_51b91266.jpg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v2\\concepts of board\\nb3-enhanced\\01_twilight_rune_sanctuary_2k",
+    "prompt": "ROLE: Senior dark-fantasy Nordic game environment artist. PRIMARY TASK: Upgrade and enrich Image 1 into a museum-grade hand-painted Viking sanctuary Hnefatafl battlefield while strictly preserving its exact 11x11 square grid geometry and 90-degree straight-down orthographic camera. REFERENCE INPUTS: Use Image 1 as the exact layout, grid alignment, 16:9 framing, and forest-clearing composition anchor. Use Image 2 for warm golden twilight forest sunbeams and Elder Futhark border runic stone inspiration. Use Image 3 for chiseled weathered stone bevels and crisp Viking relief craftsmanship. TOP PRIORITY - PRESERVATION: Keep the exact 11 columns by 11 rows grid (121 equal square stone cells) centered in the 16:9 frame, aligned horizontally and vertically with zero perspective distortion. Keep the 4 dark riveted-iron corner refuge plates with engraved crowns, the 13 dark basalt central cross-diamond defender tiles, and the central crown throne cell at F6. Keep ALL 121 cells completely empty with ZERO game tokens or pawns on the board. SCENE & STYLE: Ancient Nordic mossy pine clearing in deep twilight; weathered limestone and dark slate stones with moss crevices, riveted dark iron corner plates with subtle antique bronze inlay, half-buried Viking round shield and iron sword on the left bank, towering moss-draped rune stones with faint glowing amber carvings on the right, gnarled pine roots, crimson rowan berries, and warm golden sunbeams and subtle glowing fireflies in the surrounding forest margins. Hand-painted 2D dark-fantasy Viking illustration style (The Banner Saga meets Grafit Studio). CONSTRAINTS: No game pieces on any cell, no perspective tilt, no text, no UI, no logos, no watermarks, no fruit or bananas."
+  },
+  {
+    "name": "board_barrow",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v2\\concepts of board\\Gemini_Generated_Image_n9f0k9n9f0k9n9f0.jpeg",
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313826_51b91266.jpg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v2\\concepts of board\\nb3-enhanced\\02_misty_jarl_barrow_2k",
+    "prompt": "ROLE: Senior dark-fantasy Nordic game environment artist. PRIMARY TASK: Upgrade Image 1 into a crisp, richly detailed Viking misty dawn barrow Hnefatafl board while preserving its exact 11x11 square stone grid and 90-degree straight-down orthographic camera. REFERENCE INPUTS: Use Image 1 as the exact layout, 16:9 framing, and clearing geometry anchor. Use Image 2 for chiseled granite stone bevels and carved Nordic knotwork relief detail. TOP PRIORITY - PRESERVATION: Keep the exact 11 columns by 11 rows grid (121 equal square stone tiles) centered in the 16:9 frame, aligned horizontally and vertically. Keep the 4 dark bolted iron corner refuge plates with crown emblems, the 13 dark basalt central cross-diamond tiles, and the central crown throne at F6. Keep ALL 121 cells completely empty with ZERO game pieces on the board. SCENE & STYLE: Misty Nordic fjord-forest dawn clearing; crisp hand-painted stone grain, emerald moss seams, cold silver-teal morning mist drifting among tall pines and ancient standing rune stones with faint ice-blue runes, weathered Viking sword and shield in the left moss, crimson rowan berries, and clean forest roots. Remove the yellow banana peels in the bottom-right corner of Image 1 and replace with natural mossy roots and ferns. CONSTRAINTS: No game pieces on any cell, no perspective tilt, no bananas, no text, no UI, no watermarks."
+  },
+  {
+    "name": "token_raider",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313821_b706c2df.jpg",
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313821_dc4b0b43.jpg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_raider",
+    "prompt": "ROLE: Viking tabletop artifact & UI icon illustrator. PRIMARY TASK: Create a single top-down orthographic circular Viking shield game token for the Raiders faction. REFERENCE INPUTS: Use Image 1 for forged bronze, dark iron rivets, and weathered oxblood-red carved material quality. Use Image 2 for authentic Urnes/Jelling Viking beast knotwork stylization. SUBJECT & STYLE: One perfectly circular top-down game medallion centered in the frame, occupying 86 percent of the image width. Blackened meteoric iron outer rim with small hammered rivets, deep oxblood-crimson carved inner field, and a raised burnished antique bronze Odin's Raven and Nordic knotwork emblem in the center. Crisp painterly hand-crafted fantasy game asset look, dramatic top-left studio rim light. BACKGROUND & CONSTRAINTS: Isolated on a flat, pure solid pitch-black #000000 background with zero cast shadow outside the circle, zero ground texture, zero frame, no text, no extra tokens."
+  },
+  {
+    "name": "token_guard",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313821_b706c2df.jpg",
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313826_51b91266.jpg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard",
+    "prompt": "ROLE: Viking tabletop artifact & UI icon illustrator. PRIMARY TASK: Create a single top-down orthographic circular Viking shield game token for the Defenders faction. REFERENCE INPUTS: Use Image 1 for riveted circular medallion structure and tactile carved relief. Use Image 2 for chiseled Nordic knotwork stone-and-metal craftsmanship. SUBJECT & STYLE: One perfectly circular top-down game medallion centered in the frame, occupying 86 percent of the image width. Brushed fjord-steel and silver outer rim with tiny rivets, warm ivory-bone and slate-blue carved inner field, and a raised antique silver-and-bronze interlocking Viking shield-knot emblem in the center. Crisp hand-painted dark-fantasy game asset look, clean top-left rim highlight. BACKGROUND & CONSTRAINTS: Isolated on a flat, pure solid pitch-black #000000 background with zero cast shadow outside the circle, zero ground texture, no text, no extra tokens."
+  },
+  {
+    "name": "token_king",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313819_a4712d27.jpg",
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313821_b706c2df.jpg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king",
+    "prompt": "ROLE: Viking royal artifact & UI icon illustrator. PRIMARY TASK: Create a single top-down orthographic royal Konung (King) medallion game token. REFERENCE INPUTS: Use Image 1 for rich hammered antique gold relief material. Use Image 2 for circular riveted Viking shield-medallion proportions. SUBJECT & STYLE: One perfectly circular top-down royal game medallion centered in the frame, occupying 88 percent of the image width. Hammered antique gold and burnished bronze outer ring with braided Norse filigree, dark amber-enameled recess, and a bold raised golden Viking crown encircled by delicate dragon-knotwork. Unmistakably regal, luminous top-left metallic sheen. BACKGROUND & CONSTRAINTS: Isolated on a flat, pure solid pitch-black #000000 background with zero cast shadow outside the circle, zero ground texture, no text, no extra tokens."
+  },
+  {
+    "name": "portrait_raider",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313808_1aa40fee.jpg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\portrait_raider",
+    "prompt": "ROLE: Dark-fantasy RPG character portrait artist. PRIMARY TASK: Paint a square bust portrait of a fierce Norse Raider warlord / shieldmaiden in the exact painterly style of Image 1. REFERENCE INPUTS: Match Image 1's gritty Nordic dark-fantasy brushwork, fur cloak volume, engraved bronze armor plates, and dramatic warm-vs-cool rim lighting. SUBJECT: Weather-beaten Viking raider commander facing three-quarters right, intense gaze, braided dark auburn hair, heavy wolf-fur mantle, engraved bronze and crimson leather shoulder pauldron. Background is deep smoky teal fjord dusk with faint drifting ember sparks. CONSTRAINTS: Square 1:1 bust portrait centered for circular UI framing, no text, no UI bars, no watermarks."
+  },
+  {
+    "name": "portrait_guard",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313808_1aa40fee.jpg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\portrait_guard",
+    "prompt": "ROLE: Dark-fantasy RPG character portrait artist. PRIMARY TASK: Paint a square bust portrait of a noble grizzled Viking King / Huscarl defender in the exact painterly style of Image 1. REFERENCE INPUTS: Match Image 1's painterly Nordic dark-fantasy realism, fur and leather textures, and crisp studio rim lighting. SUBJECT: Dignified silver-bearded Nordic Konung facing three-quarters left, calm tactical expression, hammered bronze-gold royal circlet on brow, slate-blue wool mantle, dark fur collar, and embossed steel-and-gold chest clasp. Background is cool twilight forest mist with subtle golden sanctuary light. CONSTRAINTS: Square 1:1 bust portrait centered for circular UI framing, no text, no UI bars, no watermarks."
+  },
+  {
+    "name": "logo_crest",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\logo-audit\\logo-symbol.png",
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313819_a4712d27.jpg",
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313821_b706c2df.jpg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\logo_crest",
+    "prompt": "ROLE: Master metalworker and heraldic crest renderer. PRIMARY TASK: Transform the exact black silhouette emblem of Image 1 into a forged antique-gold and blackened-iron Viking crest using mask-preserving material replacement. REFERENCE INPUTS: Use Image 1 as the exact 98-100 percent silhouette, proportions, and negative-space mask (the 8-point Tafl knot frame, Odin's Raven in profile, and 4-point star). Use Image 2 and Image 3 ONLY as hammered antique gold and patinated bronze-iron surface material inspiration. TOP PRIORITY - PRESERVATION: Preserve every cutout, negative space, wing feather gap, and outer contour of Image 1 exactly. Clip all metallic bevels and chisel marks strictly inside the silhouette. Do NOT add a background plaque, slab, square frame, or border around the emblem. BACKGROUND & CONSTRAINTS: Floating on a flat, pure solid pitch-black #000000 background with zero outer shadow, no text, no extra runes."
+  },
+  {
+    "name": "saga_panorama",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "C:\\Users\\Vlad\\.gemini\\antigravity\\brain\\714631b0-eaeb-4d9c-9abd-fdc4d6cdd495\\.user_uploaded\\media_1796826313821_31783a12.jpg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v2\\concepts of board\\Иллюстрация_без_названия.png"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\saga_panorama",
+    "prompt": "ROLE: Dark-fantasy Nordic matte painter. PRIMARY TASK: Paint an atmospheric 16:9 widescreen Viking sanctuary panorama for the game's title backdrop and saga chronicle. REFERENCE INPUTS: Use Image 1 for cinematic misty bridge-and-waterfall depth and warm golden-vs-emerald lighting contrast. Use Image 2 for mossy Nordic pine sanctuary, carved runestones, and red-rowan palette harmony. SCENE: An ancient stone archway and weathered runic bridge spanning a misty Nordic gorge leading into a twilight pine sanctuary; a small band of Viking warriors carrying a tattered crimson raven banner crosses toward glowing standing runestones, warm amber sunbeams piercing cold fjord mist. CONSTRAINTS: Pure landscape illustration, no text, no title typography, no UI, no watermarks."
+  }
+]

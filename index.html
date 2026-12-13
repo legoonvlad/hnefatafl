@@ -3,35 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0e1620" />
+    <meta name="theme-color" content="#16060b" />
     <meta
       name="description"
-      content="Хнефатафл «Лесное святилище» v2 — авторская тактическая доска 11×11 с физическим перетаскиванием фишек, сильным ИИ и полной летописью партии."
+      content="Хнефатафл — скандинавская тактическая игра по копенгагенским правилам 11 на 11."
     />
-    <link rel="icon" type="image/webp" href="%BASE_URL%assets/king.webp" />
-    <link rel="preload" as="image" href="%BASE_URL%assets/sanctuary.webp" />
-    <title>Хнефатафл — Лесное святилище v2</title>
+    <link rel="icon" type="image/webp" href="%BASE_URL%assets/logo-crest.webp" />
+    <link rel="preload" as="image" href="%BASE_URL%assets/board-barrow.webp" />
+    <title>Хнефатафл</title>
     <style>
-      body{margin:0;background:#0e1620;color:#efe6d4}
-      #voyage{position:fixed;inset:0;z-index:100;isolation:isolate;display:grid;place-content:center;text-align:center;gap:16px;align-items:center;background:#0e1620;transition:opacity .28s ease-out,visibility .28s ease-out}
-      #voyage:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#101a2888,#0b131ed9)}
-      #voyage .voyage-art{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+      body{margin:0;background:#12060a;color:#f1e4cc}
+      #voyage{position:fixed;inset:0;z-index:100;isolation:isolate;display:grid;place-content:center;text-align:center;gap:14px;align-items:center;background:#16060b;transition:opacity .28s ease-out,visibility .28s ease-out}
+      #voyage:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 42%, rgba(92,22,34,.42), rgba(16,4,8,.94))}
+      #voyage .voyage-art{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:.26;filter:blur(6px)}
       #voyage.arrived{opacity:0;visibility:hidden;pointer-events:none}
-      #voyage img{width:74px;height:74px;margin:auto;filter:drop-shadow(0 6px 14px #0008)}
-      #voyage strong{font:normal clamp(28px,5vw,48px) Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#f3e5c7}
-      #voyage small{font:13px system-ui,sans-serif;letter-spacing:.04em;color:#cfd6de}
-      .load-track{width:116px;height:2px;margin:0 auto;background:#bac6d444;overflow:hidden}.load-track i{display:block;width:45%;height:100%;background:#d8b778;animation:sail 1.1s ease-in-out infinite alternate}
+      #voyage img{width:88px;height:88px;margin:auto;filter:drop-shadow(0 8px 18px #000a)}
+      #voyage strong{font:normal clamp(28px,5vw,48px) Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#f1e4cc}
+      #voyage small{font:13px system-ui,sans-serif;letter-spacing:.05em;color:#cbb8a8}
+      .load-track{width:128px;height:2px;margin:0 auto;background:rgba(216,178,106,.24);overflow:hidden}.load-track i{display:block;width:45%;height:100%;background:#d8b26a;animation:sail 1.1s ease-in-out infinite alternate}
       @keyframes sail{to{transform:translateX(124%)}}
       @media(prefers-reduced-motion:reduce){#voyage{transition:none}.load-track i{animation:none}}
     </style>
   </head>
   <body>
     <div id="voyage" role="status">
-      <img class="voyage-art" src="%BASE_URL%assets/northern-march.webp" alt="" />
-      <img src="%BASE_URL%assets/king.webp" alt="" />
+      <img class="voyage-art" src="%BASE_URL%assets/board-barrow.webp" alt="" />
+      <img src="%BASE_URL%assets/logo-crest.webp" alt="" />
       <strong>Hnefatafl</strong>
       <div class="load-track"><i></i></div>
-      <small>Пробуждаем каменную поляну…</small>
+      <small>Пробуждаем древнюю доску…</small>
     </div>
     <noscript>
       <style>#voyage{display:none}</style>

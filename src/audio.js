@@ -86,10 +86,35 @@ export function useSoundtrack(prefs) {
   return { activate, playing, enabled: prefs.music && activated };
 }
 
-// Multi-layered procedural WebAudio synthesizer for stone, shield, and Nordic resonance
+// Multi-layered procedural WebAudio synthesizer + CC0 sword-clash pool
 let ctx;
 let noiseBuffer;
 let lastTickAt = 0;
+
+const SWORD_CLASH_FILES = [
+  'sword-clash-1.ogg',
+  'sword-clash-2.ogg',
+  'sword-clash-3.ogg',
+  'sword-clash-4.ogg',
+  'sword-clash-5.ogg',
+];
+let clashPool = null;
+let lastClashIdx = -1;
+
+function ensureClashPool() {
+  if (!clashPool) {
+    clashPool = SWORD_CLASH_FILES.map(
+      (file) =>
+        new Howl({
+          src: [asset(file)],
+          format: ['ogg'],
+          preload: true,
+          volume: 0.25,
+        })
+    );
+  }
+  return clashPool;
+}
 
 function ensureCtx() {
   try {
@@ -118,6 +143,7 @@ function ensureCtx() {
 
 export function unlockEffects() {
   ensureCtx();
+  ensureClashPool();
 }
 
 function sfxGain(sfxVolume = 65) {
@@ -227,40 +253,28 @@ export function playSettle(piece, sfxVolume = 65) {
 }
 
 export function playCapture(count = 1, sfxVolume = 65) {
-  const c = ensureCtx();
-  const vol = sfxGain(sfxVolume);
-  if (!c || c.state !== 'running' || vol <= 0) return;
+  const vol = sfxGain(sfxVolume) * 0.35; // 65% quieter
+  if (vol <= 0) return;
 
+  Howler.ctx?.resume()?.catch(() => {});
+  const pool = ensureClashPool();
   const hits = Math.min(3, Math.max(1, count));
-  for (let i = 0; i < hits; i++) {
-    const t = c.currentTime + i * 0.048;
-    const drum = c.createOscillator();
-    const dg = c.createGain();
-    drum.type = 'sine';
-    drum.frequency.setValueAtTime(118 - i * 10, t);
-    drum.frequency.exponentialRampToValueAtTime(36, t + 0.14);
-    dg.gain.setValueAtTime(0.0001, t);
-    dg.gain.exponentialRampToValueAtTime(0.22 * vol, t + 0.005);
-    dg.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
-    drum.connect(dg).connect(c.destination);
-    drum.start(t);
-    drum.stop(t + 0.18);
 
-    if (noiseBuffer) {
-      const src = c.createBufferSource();
-      src.buffer = noiseBuffer;
-      const hp = c.createBiquadFilter();
-      hp.type = 'bandpass';
-      hp.frequency.setValueAtTime(1400 + i * 240, t);
-      hp.Q.setValueAtTime(1.6, t);
-      const ng = c.createGain();
-      ng.gain.setValueAtTime(0.0001, t);
-      ng.gain.exponentialRampToValueAtTime(0.18 * vol, t + 0.002);
-      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
-      src.connect(hp).connect(ng).connect(c.destination);
-      src.start(t);
-      src.stop(t + 0.075);
+  for (let i = 0; i < hits; i++) {
+    let idx = Math.floor(Math.random() * pool.length);
+    if (pool.length > 1 && idx === lastClashIdx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
     }
+    lastClashIdx = idx;
+
+    const fire = () => {
+      const h = pool[idx];
+      if (!h) return;
+      h.volume(Math.min(1, vol * (i === 0 ? 1 : 0.85)));
+      h.play();
+    };
+    if (i === 0) fire();
+    else setTimeout(fire, i * 95);
   }
 }
 

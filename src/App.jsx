@@ -1,55 +1,41 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowCounterClockwise,
-  CaretDoubleLeft,
-  CaretDoubleRight,
-  CaretLeft,
-  CaretRight,
-  Check,
-  Crosshair,
-  Eye,
-  EyeSlash,
   Lightbulb,
-  LinkSimple,
   List,
-  MusicNotes,
-  Pause,
-  Play,
-  SlidersHorizontal,
   SpeakerHigh,
   SpeakerSlash,
-  Sword,
   X,
 } from '@phosphor-icons/react';
 import { Board } from './Board.jsx';
 import { Dialogs } from './Dialogs.jsx';
-import { Brand, Footer } from './content.jsx';
+import { Footer } from './content.jsx';
+import { FinaleOverlay, LogoBrand, TornEdge } from './VikingChrome.jsx';
 import {
   GUARD,
   KING,
   RAIDER,
-  analyzeThreats,
   coord,
   sideOf,
   targets,
 } from './engine.js';
-import { chooseHint, chooseMove, evalToWinProb, evaluatePosition } from './ai.js';
+import { chooseHint, chooseMove } from './ai.js';
 import {
+  BOARD_THEME,
   LEVELS,
   activeState,
   applyMove,
   canUndoSession,
   currentCounts,
-  exportSagaUrl,
   freshSession,
+  getCellRectPct,
   importSagaString,
-  jumpToPly,
   lastOpponentMove,
   readSession,
   stepUndo,
   storeSession,
 } from './session.js';
-import { motionDuration } from './BoardMotion.jsx';
+import { glideDuration, motionDuration } from './BoardMotion.jsx';
 import {
   playCapture,
   playFanfare,
@@ -64,9 +50,11 @@ import {
 import { asset } from './assets.js';
 
 const RESULT_TEXT = {
-  escape: 'Король достиг углового убежища.',
-  capture: 'Король полностью окружён.',
-  blocked: 'У соперника не осталось разрешённых ходов.',
+  escape: 'Конунг вырвался в угловое убежище.',
+  edgefort: 'Защитники возвели неприступную крепость у края поля.',
+  capture: 'Конунг окружён и взят в плен.',
+  encircled: 'Все защитники отрезаны от краёв поля.',
+  blocked: 'У противника не осталось свободных путей.',
   repeat: 'Позиция повторилась трижды — ничья.',
 };
 
@@ -86,13 +74,14 @@ function usePreload() {
       }, Math.max(0, minimum - performance.now()));
     }
     const files = [
-      'sanctuary.webp',
-      'northern-march.webp',
-      'raider.webp',
-      'guard.webp',
-      'king.webp',
-      'raider-portrait.webp',
-      'guard-portrait.webp',
+      'board-barrow.webp',
+      'token-raider.webp',
+      'token-guard.webp',
+      'token-king.webp',
+      'portrait-raider.webp',
+      'portrait-guard.webp',
+      'logo-crest.webp',
+      'swords-clash.webp',
     ];
     Promise.all([
       ...files.map((file) => {
@@ -111,13 +100,24 @@ function usePreload() {
   }, []);
 }
 
+function sqToWorldPct(sq, theme) {
+  const box = theme.box;
+  const left = parseFloat(box.left) / 100;
+  const top = parseFloat(box.top) / 100;
+  const width = parseFloat(box.width) / 100;
+  const height = parseFloat(box.height) / 100;
+  const cell = getCellRectPct(theme, sq);
+  return {
+    xPct: left + (cell.cx / 100) * width,
+    yPct: top + (cell.cy / 100) * height,
+  };
+}
+
 function FactionCard({ side, session, board, motion }) {
   const isRaider = side === RAIDER;
-  const starting = isRaider ? 24 : 13;
   const onBoard =
     board.reduce((n, p) => n + (sideOf(p) === side ? 1 : 0), 0) +
     (motion?.captures?.filter((c) => sideOf(c.piece) === side).length || 0);
-  const captured = Math.max(0, starting - onBoard);
 
   const roleLabel =
     session.mode === 'local'
@@ -125,22 +125,19 @@ function FactionCard({ side, session, board, motion }) {
         ? 'Игрок 1'
         : 'Игрок 2'
       : side === session.human
-        ? 'Ваша сторона'
+        ? 'Вы'
         : 'ИИ · ' + (LEVELS.find((l) => l.id === session.level)?.title || 'Воин');
 
-  const isTurn = ! activeState(session).result && activeState(session).turn === side;
+  const isTurn = !activeState(session).result && activeState(session).turn === side;
 
   return (
     <div className={'faction-card ' + (isRaider ? 'raid' : 'guard') + (isTurn ? ' active-turn' : '')}>
       <span className="portrait-frame">
-        <img src={asset(isRaider ? 'raider-portrait.webp' : 'guard-portrait.webp')} alt="" />
+        <img src={asset(isRaider ? 'portrait-raider.webp' : 'portrait-guard.webp')} alt="" />
       </span>
       <div className="faction-meta">
         <small>{roleLabel}</small>
         <b>{isRaider ? 'Нападающие' : 'Защитники'}</b>
-        <span className="faction-losses" aria-label={`Потери: ${captured}`}>
-          {captured > 0 ? `Потеряно ${captured}` : 'Полный строй'}
-        </span>
       </div>
       <strong className="faction-count" aria-label={'Фигур на поле ' + onBoard}>
         {onBoard}
@@ -164,47 +161,44 @@ export function App() {
   const [modal, setModal] = useState(null);
   const [menu, setMenu] = useState(false);
   const [feedback, setFeedback] = useState('');
-  const [motion, setMotion] = useState(null);
+  const [motionState, setMotionState] = useState(null);
   const [hint, setHint] = useState(null);
   const [hintLoading, setHintLoading] = useState(false);
-  const [autoPlay, setAutoPlay] = useState(false);
-  const [atmosphereRunning, setAtmosphereRunning] = useState(true);
-  const [copiedLink, setCopiedLink] = useState(false);
+  const [finaleDismissed, setFinaleDismissed] = useState(false);
 
-  const { mode, human, level, prefs, moves, cursor } = session;
+  const { mode, human, level, prefs, ply } = session;
   const state = activeState(session);
-  const isAtTip = cursor === moves.length;
   const lastOpp = lastOpponentMove(session);
+  const currentTheme = BOARD_THEME;
 
   const track = useSoundtrack(prefs);
   useAmbientSound(prefs);
 
   const soundPrefsRef = useRef({ sound: prefs.sound, sfxVolume: prefs.sfxVolume });
   soundPrefsRef.current = { sound: prefs.sound, sfxVolume: prefs.sfxVolume };
+  const themeRef = useRef(currentTheme);
+  themeRef.current = currentTheme;
 
   const workerRef = useRef(null);
   const reqIdRef = useRef(0);
-  const chronicleRef = useRef(null);
+  const vfxRef = useRef(null);
 
   const options = useMemo(() => (selected === null ? [] : targets(state.board, selected)), [selected, state]);
-  const busy = !!motion;
-  const canInteract = !state.result && !busy && !autoPlay && (mode === 'local' || state.turn === human);
+  const busy = !!motionState;
+  const canInteract = !state.result && !busy && (mode === 'local' || state.turn === human);
 
-  // Persist session to localStorage
   useEffect(() => {
     storeSession(session);
   }, [session]);
 
-  // Listen for #saga= hash changes
   useEffect(() => {
     const onHash = () => {
       if (window.location.hash.startsWith('#saga=')) {
         const imported = importSagaString(window.location.hash, prefs);
         if (imported) {
-          setMotion(null);
+          setMotionState(null);
           setSelected(null);
           setHint(null);
-          setAutoPlay(false);
           setSession(imported);
         }
       }
@@ -214,17 +208,10 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, [prefs]);
 
-  // Scroll active move row into view inside the chronicle
-  useEffect(() => {
-    const el = chronicleRef.current?.querySelector('[data-active-ply="true"]');
-    el?.scrollIntoView({ block: 'nearest' });
-  }, [cursor]);
-
   const commitMove = useCallback((expectedState, move, releaseOffset = null) => {
     setSelected(null);
     setFeedback('');
     setHint(null);
-    setAutoPlay(false);
 
     setSession((prev) => {
       const curState = activeState(prev);
@@ -237,56 +224,80 @@ export function App() {
         square,
         piece: expectedState.board[square],
       }));
-      setMotion({ ...last, captures, releaseOffset });
+      setMotionState({ ...last, captures, releaseOffset });
       return next;
     });
   }, []);
 
-  // Motion timer & layered acoustic feedback
+  // Motion timer, acoustic feedback & BattleVFX particle bursts
   useEffect(() => {
-    if (!motion) return;
-    const duration = motionDuration(motion);
-    const settleAt = motion.releaseOffset ? 15 : Math.max(0, duration - 135);
+    if (!motionState) return;
+    const flight = glideDuration(motionState);
+    const duration = motionDuration(motionState);
+    const settleAt = motionState.releaseOffset ? 15 : Math.max(0, flight - 20);
 
-    const soundTimer = setTimeout(() => {
+    const fxTimer = setTimeout(() => {
       const { sound, sfxVolume } = soundPrefsRef.current;
-      if (!sound) return;
-      playSettle(motion.piece, sfxVolume);
-      if (motion.captures?.length) {
-        setTimeout(() => playCapture(motion.captures.length, sfxVolume), 55);
+      if (sound) {
+        playSettle(motionState.piece, sfxVolume);
       }
+      const theme = themeRef.current;
+      const dest = sqToWorldPct(motionState.to, theme);
+      vfxRef.current?.triggerBurst({ ...dest, kind: 'settle' });
     }, settleAt);
 
+    let captureTimer = null;
+    if (motionState.captures?.length) {
+      captureTimer = setTimeout(() => {
+        const { sound, sfxVolume } = soundPrefsRef.current;
+        if (sound) {
+          playCapture(motionState.captures.length, sfxVolume);
+        }
+        const theme = themeRef.current;
+        for (const cap of motionState.captures) {
+          const capPt = sqToWorldPct(cap.square, theme);
+          vfxRef.current?.triggerBurst({ ...capPt, kind: 'capture' });
+        }
+      }, settleAt + 260);
+    }
+
     const endTimer = setTimeout(() => {
-      setMotion((cur) => (cur === motion ? null : cur));
+      setMotionState((cur) => (cur === motionState ? null : cur));
     }, duration);
 
     return () => {
-      clearTimeout(soundTimer);
+      clearTimeout(fxTimer);
+      if (captureTimer) clearTimeout(captureTimer);
       clearTimeout(endTimer);
     };
-  }, [motion]);
+  }, [motionState]);
 
-  // Victory / defeat fanfare
   const prevResultRef = useRef(state.result);
   useEffect(() => {
     if (state.result && !prevResultRef.current && !busy) {
+      setFinaleDismissed(false);
+      const outcome =
+        state.result.winner === 0
+          ? 'draw'
+          : mode === 'local' || state.result.winner === human
+            ? 'win'
+            : 'loss';
       if (soundPrefsRef.current.sound) {
-        const outcome =
-          state.result.winner === 0
-            ? 'draw'
-            : mode === 'local' || state.result.winner === human
-              ? 'win'
-              : 'loss';
         playFanfare(outcome, soundPrefsRef.current.sfxVolume);
+      }
+      if (state.result.winner === RAIDER && state.result.reason === 'capture') {
+        const kingSq = state.last?.captures?.[state.last.captures.length - 1];
+        const pt = kingSq !== undefined ? sqToWorldPct(kingSq, themeRef.current) : { xPct: 0.5, yPct: 0.5 };
+        vfxRef.current?.triggerBurst({ ...pt, kind: 'kingCapture' });
+      } else {
+        vfxRef.current?.triggerBurst({ xPct: 0.5, yPct: 0.5, kind: 'victory' });
       }
     }
     prevResultRef.current = state.result;
-  }, [state.result, busy, human, mode]);
+  }, [state.result, state.last, busy, human, mode]);
 
-  // Run AI worker when it's AI's turn at the live tip
   useEffect(() => {
-    if (mode !== 'ai' || !isAtTip || busy || autoPlay || state.result || state.turn === human) return;
+    if (mode !== 'ai' || busy || state.result || state.turn === human) return;
 
     let active = true;
     const reqId = ++reqIdRef.current;
@@ -328,20 +339,7 @@ export function App() {
       workerRef.current?.terminate();
       workerRef.current = null;
     };
-  }, [mode, isAtTip, busy, autoPlay, state, human, level, session, commitMove]);
-
-  // Chronicle auto-play interval
-  useEffect(() => {
-    if (!autoPlay) return;
-    if (cursor >= moves.length) {
-      setAutoPlay(false);
-      return;
-    }
-    const timer = setTimeout(() => {
-      setSession((prev) => jumpToPly(prev, prev.cursor + 1));
-    }, 750);
-    return () => clearTimeout(timer);
-  }, [autoPlay, cursor, moves.length]);
+  }, [mode, busy, state, human, level, session, commitMove]);
 
   const selectSquare = useCallback(
     (i, opts = {}) => {
@@ -367,7 +365,7 @@ export function App() {
         return;
       }
 
-      setFeedback(selected === null ? 'Выберите свою фигуру.' : 'Выберите подсвеченную клетку по прямой.');
+      setFeedback(selected === null ? 'Выберите свою фишку.' : 'Выберите руническую клетку по прямой.');
     },
     [canInteract, state, selected, options, commitMove]
   );
@@ -409,34 +407,12 @@ export function App() {
   }, [canInteract, hintLoading, session, state]);
 
   const handleUndo = useCallback(() => {
-    setMotion(null);
+    setMotionState(null);
     setSelected(null);
     setHint(null);
     setFeedback('');
-    setAutoPlay(false);
     setSession(stepUndo);
   }, []);
-
-  const handleScrub = useCallback((targetPly) => {
-    setMotion(null);
-    setSelected(null);
-    setHint(null);
-    setFeedback('');
-    setSession((prev) => jumpToPly(prev, targetPly));
-  }, []);
-
-  const handleShare = useCallback(async () => {
-    const url = exportSagaUrl(session);
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2200);
-    } catch {
-      window.location.hash = url.split('#')[1] || '';
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2200);
-    }
-  }, [session]);
 
   function preference(key, value) {
     setSession((p) => ({ ...p, prefs: { ...p.prefs, [key]: value } }));
@@ -449,63 +425,39 @@ export function App() {
     preference(key, enable);
   }
 
-  function toggleMusic() {
-    if (track.enabled) preference('music', false);
-    else {
+  const audioActive = prefs.music || prefs.sound;
+  function toggleAudioMute() {
+    if (audioActive) {
+      setSession((p) => ({ ...p, prefs: { ...p.prefs, music: false, sound: false } }));
+    } else {
       track.activate();
-      preference('music', true);
+      unlockEffects();
+      setSession((p) => ({ ...p, prefs: { ...p.prefs, music: true, sound: true } }));
     }
   }
 
   function startNewGame(side, difficulty, gameMode = 'ai') {
-    setMotion(null);
+    setMotionState(null);
     setSelected(null);
     setHint(null);
     setFeedback('');
-    setAutoPlay(false);
+    setFinaleDismissed(false);
     setSession((prev) => freshSession(side, difficulty, prev.prefs, gameMode));
   }
 
-  function handleImportSaga(raw) {
-    const imported = importSagaString(raw, prefs);
-    if (!imported) return false;
-    setMotion(null);
-    setSelected(null);
-    setHint(null);
-    setFeedback('');
-    setAutoPlay(false);
-    setSession(imported);
-    return true;
-  }
-
-  // Global keyboard shortcuts (disabled inside dialogs or text inputs)
   useEffect(() => {
     const onKey = (e) => {
       if (modal || e.target?.closest?.('input, textarea, dialog')) return;
       const k = e.key.toLowerCase();
       if (k === 'z' || k === 'я') {
         if (canUndoSession(session)) handleUndo();
-      } else if (e.key === '[') {
-        handleScrub(cursor - 1);
-      } else if (e.key === ']') {
-        handleScrub(cursor + 1);
       } else if (k === 'h' || k === 'р') {
         requestHint();
-      } else if (k === 't' || k === 'е') {
-        togglePref('threatRadar');
-      } else if (k === 'f' || k === 'а') {
-        document.querySelector('.board-actions .expand')?.click();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [modal, session, cursor, handleUndo, handleScrub, requestHint]);
-
-  // Evaluation bar calculation (lightweight static eval for instant response)
-  const evalScore = useMemo(() => evaluatePosition(state), [state]);
-  const guardProb = useMemo(() => evalToWinProb(evalScore), [evalScore]);
-  const raiderProb = 100 - guardProb;
-  const threats = useMemo(() => analyzeThreats(state), [state]);
+  }, [modal, session, handleUndo, requestHint]);
 
   const result = busy ? null : state.result;
   const turnSideName = state.turn === RAIDER ? 'Нападающие' : 'Защитники';
@@ -517,47 +469,91 @@ export function App() {
           ? 'Победа нападающих'
           : 'Победа защитников'
         : result.winner === human
-          ? 'Вы победили'
+          ? 'Славная победа'
           : 'Победа ИИ'
-    : !isAtTip
-      ? `Просмотр хода ${cursor}/${moves.length}`
-      : busy
-        ? 'Движение по камню'
-        : mode === 'local'
-          ? `Ход: ${turnSideName}`
-          : state.turn === human
-            ? 'Ваш ход'
-            : `${LEVELS.find((l) => l.id === level)?.title || 'ИИ'} думает…`;
+    : busy
+      ? 'Движение фишки'
+      : mode === 'local'
+        ? `Ход: ${turnSideName}`
+        : state.turn === human
+          ? 'Ваш ход'
+          : `${LEVELS.find((l) => l.id === level)?.title || 'ИИ'} мыслит…`;
 
   const statusDetail = result
     ? RESULT_TEXT[result.reason]
-    : !isAtTip
-      ? 'Просматривается запись летописи. Можно продолжить с этой позиции.'
+    : hint
+      ? `Совет: ${coord(hint.move.from)}–${coord(hint.move.to)}. ${hint.reason}`
       : feedback ||
         (selected !== null
           ? options.length
-            ? `Доступно клеток: ${options.length}. Потяните фишку или нажмите на цель.`
-            : 'У выбранной фигуры нет свободного пути.'
+            ? `Доступно ходов: ${options.length}`
+            : 'У этой фишки нет свободного пути.'
           : lastOpp
-            ? `Последний ход соперника: ${lastOpp.notation}`
+            ? `Последний ход: ${lastOpp.notation}`
             : state.turn === RAIDER
-              ? 'Нападающие открывают осаду первым ходом.'
+              ? 'Нападающие начинают осаду.'
               : 'Выберите защитника или короля.');
 
-  // Pair moves for chronicle table: [[ply1Move, ply2Move], ...]
-  const movePairs = useMemo(() => {
-    const pairs = [];
-    for (let i = 0; i < moves.length; i += 2) {
-      pairs.push({
-        turnNum: Math.floor(i / 2) + 1,
-        ply1: i + 1,
-        m1: moves[i],
-        ply2: i + 2,
-        m2: moves[i + 1] || null,
-      });
-    }
-    return pairs;
-  }, [moves]);
+  const hudLeft = (
+    <div className="arena-hud-card hud-factions" aria-label="Стороны партии">
+      <FactionCard side={RAIDER} session={session} board={state.board} motion={motionState} />
+      <FactionCard side={GUARD} session={session} board={state.board} motion={motionState} />
+    </div>
+  );
+
+  const hudRight = (
+    <div className={'arena-hud-card hud-status' + (result ? ' has-result' : '')} aria-live="polite">
+      <div className="hud-status-head">
+        <span className="turn-no">Ход {String(ply + (result ? 0 : 1)).padStart(2, '0')}</span>
+        <h1 id="game-title">{headline}</h1>
+      </div>
+      <p className="status-detail">{statusDetail}</p>
+      <div className="hud-actions">
+        <button
+          type="button"
+          className="hud-link"
+          disabled={!canUndoSession(session)}
+          onClick={handleUndo}
+          title="Отменить ход (Z)"
+        >
+          <ArrowCounterClockwise size={15} aria-hidden="true" />
+          <span>Отменить</span>
+        </button>
+        <button
+          type="button"
+          className="hud-link"
+          disabled={!canInteract || hintLoading}
+          onClick={requestHint}
+          title="Подсказать ход (H)"
+        >
+          <Lightbulb size={15} weight="duotone" aria-hidden="true" />
+          <span>{hintLoading ? 'Поиск…' : 'Подсказать ход'}</span>
+        </button>
+        {result && finaleDismissed && (
+          <button
+            type="button"
+            className="hud-link is-highlight"
+            onClick={() => setFinaleDismissed(false)}
+          >
+            <span>Итог партии</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
+  const finaleOverlay =
+    result && !finaleDismissed ? (
+      <FinaleOverlay
+        result={result}
+        humanSide={human}
+        mode={mode}
+        onNewGame={() => startNewGame(human, level, mode)}
+        onSwapSides={() => startNewGame(human === RAIDER ? GUARD : RAIDER, level, mode)}
+        onChooseMode={() => setModal('new')}
+        onDismiss={() => setFinaleDismissed(true)}
+      />
+    ) : null;
 
   return (
     <>
@@ -567,65 +563,45 @@ export function App() {
 
       <header id="top">
         <div className="shell mast">
-          <a className="home" href="#top" aria-label="Hnefatafl — Лесное святилище">
-            <Brand />
-            <span className="site-subtitle">Лесное святилище</span>
+          <a className="home" href="#top" aria-label="Hnefatafl">
+            <LogoBrand />
           </a>
 
-          <nav aria-label="Разделы" className="desktop-nav">
-            <a href="#arena" className="current">Поле</a>
-            <a href="#rules">Правила</a>
-            <a href="#author">О проекте</a>
+          <nav aria-label="Навигация" className="mast-nav">
+            <button type="button" className="nav-link" onClick={() => setModal('new')}>
+              Новая сага
+            </button>
+            <a href="#rules" className="nav-link">
+              Правила
+            </a>
+            <button
+              type="button"
+              className={'nav-link' + (prefs.hints ? ' is-active' : '')}
+              aria-pressed={prefs.hints}
+              onClick={() => togglePref('hints')}
+            >
+              Подсказки
+            </button>
+            <button type="button" className="nav-link" onClick={() => setModal('settings')}>
+              Настройки
+            </button>
           </nav>
 
           <div className="mast-actions">
             <button
               type="button"
-              className="util-pill"
-              aria-label={atmosphereRunning ? 'Пауза атмосферы святилища' : 'Включить атмосферу святилища'}
-              title={atmosphereRunning ? 'Пауза частиц тумана' : 'Запустить частицы тумана'}
-              onClick={() => setAtmosphereRunning((v) => !v)}
-            >
-              {atmosphereRunning ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-              <span>{atmosphereRunning ? 'Пауза тумана' : 'Туман'}</span>
-            </button>
-
-            <button
-              type="button"
-              className="util-pill"
-              aria-pressed={prefs.zen}
-              title="Чистый вид: скрыть боковые панели"
-              onClick={() => togglePref('zen')}
-            >
-              {prefs.zen ? <EyeSlash size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-              <span>Чистый вид</span>
-            </button>
-
-            <button
-              type="button"
               data-audio-control
-              className="util-pill"
-              aria-label={track.enabled ? 'Выключить музыку' : 'Включить музыку'}
-              aria-pressed={track.playing}
-              onClick={toggleMusic}
+              className="audio-icon-btn"
+              aria-label={audioActive ? 'Выключить звук' : 'Включить звук'}
+              aria-pressed={audioActive}
+              title={audioActive ? 'Выключить звук' : 'Включить звук'}
+              onClick={toggleAudioMute}
             >
-              {track.enabled ? <MusicNotes size={17} weight="duotone" aria-hidden="true" /> : <SpeakerSlash size={17} aria-hidden="true" />}
-              <span>Музыка</span>
-            </button>
-
-            <button
-              type="button"
-              className="util-pill"
-              aria-label="Настройки"
-              onClick={() => setModal('settings')}
-            >
-              <SlidersHorizontal size={17} aria-hidden="true" />
-              <span>Настройки</span>
-            </button>
-
-            <button type="button" className="primary header-cta" onClick={() => setModal('new')}>
-              <Sword size={16} weight="duotone" aria-hidden="true" />
-              <span>Новая партия</span>
+              {audioActive ? (
+                <SpeakerHigh size={19} weight="duotone" aria-hidden="true" />
+              ) : (
+                <SpeakerSlash size={19} aria-hidden="true" />
+              )}
             </button>
 
             <button
@@ -641,11 +617,14 @@ export function App() {
 
           {menu && (
             <nav aria-label="Мобильное меню" className="mobile-nav">
-              <a href="#arena" onClick={() => setMenu(false)}>Поле</a>
-              <a href="#rules" onClick={() => setMenu(false)}>Правила</a>
-              <a href="#author" onClick={() => setMenu(false)}>О проекте</a>
-              <button type="button" onClick={() => { setMenu(false); togglePref('zen'); }}>
-                {prefs.zen ? 'Показать панели' : 'Чистый вид'}
+              <button type="button" onClick={() => { setMenu(false); setModal('new'); }}>
+                Новая сага
+              </button>
+              <a href="#rules" onClick={() => setMenu(false)}>
+                Правила
+              </a>
+              <button type="button" onClick={() => { setMenu(false); togglePref('hints'); }}>
+                Подсказки: {prefs.hints ? 'вкл' : 'выкл'}
               </button>
               <button type="button" onClick={() => { setMenu(false); setModal('settings'); }}>
                 Настройки
@@ -653,9 +632,10 @@ export function App() {
             </nav>
           )}
         </div>
+        <TornEdge position="bottom" className="header-torn-edge" />
       </header>
 
-      <main id="arena" className={prefs.zen ? 'zen-active' : ''}>
+      <main id="arena">
         <Board
           state={state}
           activeTurn={state.turn}
@@ -663,8 +643,9 @@ export function App() {
           selected={selected}
           options={options}
           prefs={prefs}
-          motion={motion}
+          motion={motionState}
           hint={hint}
+          vfxRef={vfxRef}
           onSquare={selectSquare}
           onCommitMove={(m, offset) => commitMove(state, m, offset)}
           onPickup={(piece) => {
@@ -676,239 +657,11 @@ export function App() {
           onGlideCell={() => {
             if (prefs.sound) playGlideTick(prefs.sfxVolume);
           }}
-          canUndo={canUndoSession(session)}
-          onUndo={handleUndo}
-          atmosphereRunning={atmosphereRunning}
-        >
-          {!prefs.zen && (
-            <div className="arena-wings">
-              {/* LEFT TACTICAL WING */}
-              <aside className="wing left-wing" aria-label="Стороны и оценка позиции">
-                <div className="wing-panel factions-panel">
-                  <FactionCard side={RAIDER} session={session} board={state.board} motion={motion} />
-                  <FactionCard side={GUARD} session={session} board={state.board} motion={motion} />
-                </div>
-
-                {prefs.evalBar && (
-                  <div className="wing-panel eval-panel">
-                    <div className="eval-labels">
-                      <span className="eval-raid">Нападение {raiderProb}%</span>
-                      <span className="eval-guard">Защита {guardProb}%</span>
-                    </div>
-                    <div className="eval-track" role="img" aria-label={`Оценка позиции: нападение ${raiderProb}%, защита ${guardProb}%`}>
-                      <div className="eval-fill-raid" style={{ width: `${raiderProb}%` }} />
-                      <div className="eval-fill-guard" style={{ width: `${guardProb}%` }} />
-                    </div>
-                  </div>
-                )}
-
-                <div className="wing-panel radar-panel">
-                  <button
-                    type="button"
-                    className={'radar-toggle' + (prefs.threatRadar ? ' active' : '')}
-                    aria-pressed={prefs.threatRadar}
-                    onClick={() => togglePref('threatRadar')}
-                  >
-                    <Crosshair size={16} weight="duotone" aria-hidden="true" />
-                    <span>Радар угроз</span>
-                  </button>
-                  <div className="radar-stats">
-                    <span>
-                      Пути короля к углам:{' '}
-                      <b>{threats.kingEscapePaths.filter((p) => p.movesAway === 1).length} прямых</b>
-                    </span>
-                    <span>
-                      Окружение короля: <b>{threats.kingSurroundCount}/4</b>
-                    </span>
-                  </div>
-                </div>
-              </aside>
-
-              {/* RIGHT TACTICAL WING */}
-              <aside className="wing right-wing" aria-label="Ход, советы и летопись">
-                <div className={'wing-panel status-panel' + (result ? ' has-result' : '')} aria-live="polite">
-                  <div className="turn-heading">
-                    <span className="turn-no">Ход {String(cursor + (result ? 0 : 1)).padStart(2, '0')}</span>
-                    <h1 id="game-title">{headline}</h1>
-                  </div>
-                  <p className="status-detail">{statusDetail}</p>
-
-                  {result && (
-                    <div className="result-actions">
-                      <button
-                        type="button"
-                        className="primary"
-                        onClick={() => startNewGame(human === RAIDER ? GUARD : RAIDER, level, mode)}
-                      >
-                        Сменить сторону
-                      </button>
-                      <button
-                        type="button"
-                        className="secondary"
-                        onClick={() => startNewGame(human, level, mode)}
-                      >
-                        Реванш
-                      </button>
-                    </div>
-                  )}
-
-                  {!isAtTip && (
-                    <div className="branch-actions">
-                      <button
-                        type="button"
-                        className="primary"
-                        onClick={() => handleScrub(moves.length)}
-                      >
-                        К последнему ходу
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                <div className="wing-panel tactical-actions">
-                  <button
-                    type="button"
-                    className="action-btn"
-                    disabled={!canInteract || hintLoading}
-                    onClick={requestHint}
-                    title="Совет мудреца (H)"
-                  >
-                    <Lightbulb size={16} weight="duotone" aria-hidden="true" />
-                    <span>{hintLoading ? 'Поиск…' : 'Совет'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="action-btn"
-                    disabled={!canUndoSession(session)}
-                    onClick={handleUndo}
-                    title="Отменить ход (Z)"
-                  >
-                    <ArrowCounterClockwise size={16} aria-hidden="true" />
-                    <span>Отменить</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="action-btn"
-                    onClick={handleShare}
-                    title="Скопировать ссылку на летопись"
-                  >
-                    {copiedLink ? <Check size={16} aria-hidden="true" /> : <LinkSimple size={16} aria-hidden="true" />}
-                    <span>{copiedLink ? 'Скопировано' : 'Ссылка'}</span>
-                  </button>
-                </div>
-
-                {hint && (
-                  <div className="wing-panel hint-box">
-                    <div className="hint-head">
-                      <b>Совет: {coord(hint.move.from)}–{coord(hint.move.to)}</b>
-                      <span>глубина {hint.depth}</span>
-                    </div>
-                    <p>{hint.reason}</p>
-                  </div>
-                )}
-
-                <div className="wing-panel chronicle-panel">
-                  <div className="chronicle-head">
-                    <b>Летопись партии</b>
-                    <span>{moves.length} {moves.length === 1 ? 'ход' : moves.length < 5 ? 'хода' : 'ходов'}</span>
-                  </div>
-
-                  <div className="chronicle-list" ref={chronicleRef} tabIndex="0" aria-label="Список ходов партии">
-                    {movePairs.length === 0 ? (
-                      <p className="chronicle-empty">Партия ещё не начата. Первый ход за нападающими.</p>
-                    ) : (
-                      movePairs.map((row) => (
-                        <div className="chronicle-row" key={row.turnNum}>
-                          <span className="ply-num">{String(row.turnNum).padStart(2, '0')}.</span>
-                          <button
-                            type="button"
-                            className={'ply-btn' + (cursor === row.ply1 ? ' active' : '')}
-                            data-active-ply={cursor === row.ply1 ? 'true' : undefined}
-                            onClick={() => handleScrub(row.ply1)}
-                          >
-                            {row.m1.notation}
-                          </button>
-                          {row.m2 ? (
-                            <button
-                              type="button"
-                              className={'ply-btn' + (cursor === row.ply2 ? ' active' : '')}
-                              data-active-ply={cursor === row.ply2 ? 'true' : undefined}
-                              onClick={() => handleScrub(row.ply2)}
-                            >
-                              {row.m2.notation}
-                            </button>
-                          ) : (
-                            <span className="ply-spacer" />
-                          )}
-                        </div>
-                      ))
-                    )}
-                  </div>
-
-                  <div className="chronicle-transport" role="group" aria-label="Перемотка летописи">
-                    <button
-                      type="button"
-                      aria-label="В начало партии"
-                      disabled={cursor === 0}
-                      onClick={() => {
-                        setAutoPlay(false);
-                        handleScrub(0);
-                      }}
-                    >
-                      <CaretDoubleLeft size={15} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Предыдущий ход"
-                      disabled={cursor === 0}
-                      onClick={() => {
-                        setAutoPlay(false);
-                        handleScrub(cursor - 1);
-                      }}
-                    >
-                      <CaretLeft size={15} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={autoPlay ? 'Остановить повтор' : 'Воспроизвести партию'}
-                      disabled={moves.length === 0}
-                      onClick={() => {
-                        if (!autoPlay && isAtTip) handleScrub(0);
-                        setAutoPlay((v) => !v);
-                      }}
-                    >
-                      {autoPlay ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Следующий ход"
-                      disabled={isAtTip}
-                      onClick={() => {
-                        setAutoPlay(false);
-                        handleScrub(cursor + 1);
-                      }}
-                    >
-                      <CaretRight size={15} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="К последнему ходу"
-                      disabled={isAtTip}
-                      onClick={() => {
-                        setAutoPlay(false);
-                        handleScrub(moves.length);
-                      }}
-                    >
-                      <CaretDoubleRight size={15} aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              </aside>
-            </div>
-          )}
-        </Board>
+          atmosphereRunning={true}
+          hudLeft={hudLeft}
+          hudRight={hudRight}
+          finaleOverlay={finaleOverlay}
+        />
       </main>
 
       <Footer />
@@ -920,7 +673,6 @@ export function App() {
           close={() => setModal(null)}
           session={session}
           onStart={startNewGame}
-          onImportSaga={handleImportSaga}
           onPref={togglePref}
           onLevel={(value) => setSession((p) => ({ ...p, level: value }))}
           onVolume={(value) => preference('volume', value)}

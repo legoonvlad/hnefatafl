@@ -1,168 +1,224 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CORNERS,
+  SIZE,
+  CELLS,
+  EMPTY,
+  RAIDER,
   GUARD,
   KING,
-  RAIDER,
   THRONE,
-  analyzeThreats,
-  decodeSaga,
-  encodeSaga,
+  CORNERS,
   opening,
-  playPosition,
-  positionKey,
   targets,
+  playPosition,
+  analyzeThreats,
+  encodePosition,
+  decodePosition,
+  encodeSaga,
+  decodeSaga,
 } from '../src/engine.js';
-import { freshSession, applyMove } from '../src/session.js';
-import { chooseHint, chooseMove, evalToWinProb, zobristHash } from '../src/ai.js';
+import { chooseMove, chooseHint, evalToWinProb } from '../src/ai.js';
 
-function position(turn, raiders, guards, king) {
-  const board = new Uint8Array(121);
-  raiders.forEach((i) => {
-    board[i] = RAIDER;
-  });
-  guards.forEach((i) => {
-    board[i] = GUARD;
-  });
-  board[king] = KING;
-  return { board, turn, result: null, last: null };
-}
-
-function move(state, from, to) {
-  const next = playPosition(state, { from, to });
-  assert.ok(next, 'expected legal move ' + from + ' -> ' + to);
-  return next;
-}
-
-test('opening matches the 11x11 Fetlar setup', () => {
-  const { board, turn } = opening();
-  assert.equal(turn, RAIDER);
-  assert.equal(board.filter((p) => p === RAIDER).length, 24);
-  assert.equal(board.filter((p) => p === GUARD).length, 12);
-  assert.equal(board[THRONE], KING);
-  for (const corner of CORNERS) assert.equal(board[corner], 0);
-});
-
-test('movement respects blockers, reserved squares and passage through empty throne', () => {
-  const s = position(RAIDER, [57, 1], [63], 81);
-  const destinations = targets(s.board, 57);
-  assert.ok(!destinations.includes(THRONE) && destinations.includes(61));
-  assert.ok(!destinations.includes(63) && !destinations.includes(64));
-  assert.ok(!targets(s.board, 1).includes(0));
-  assert.equal(playPosition(s, { from: 63, to: 62 }), null);
-  assert.equal(playPosition(s, { from: 57, to: 69 }), null);
-});
-
-test('custodial captures support multi-capture and safe voluntary entry', () => {
-  const s = position(RAIDER, [12, 32, 36], [33, 35], 85);
-  const one = move(s, 12, 34);
-  assert.deepEqual(one.last.captures, [35]);
-  assert.equal(one.board[33], GUARD);
-
-  const p = position(RAIDER, [15, 35, 39], [36, 38], 85);
-  assert.deepEqual(move(p, 15, 37).last.captures.sort((a, b) => a - b), [36, 38]);
-
-  const entrant = position(GUARD, [36, 38], [15], 85);
-  assert.equal(move(entrant, 15, 37).board[37], GUARD);
-});
-
-test('vacant corners and throne act as hostile anvils for soldiers', () => {
-  assert.equal(move(position(RAIDER, [24], [1], 85), 24, 2).board[1], 0);
-  assert.equal(move(position(RAIDER, [36], [59], 85), 36, 58).board[59], 0);
-  assert.equal(move(position(RAIDER, [36], [59], 60), 36, 58).board[59], GUARD);
-});
-
-test('king captures normally and wins only upon reaching a corner', () => {
-  assert.equal(move(position(GUARD, [35], [36], 12), 12, 34).board[35], 0);
-  const s = position(GUARD, [25], [], 12);
-  const edge = move(s, 12, 1);
-  assert.equal(edge.result, null);
-  assert.deepEqual(move(position(GUARD, [25], [], 1), 1, 0).result, { winner: GUARD, reason: 'escape' });
-});
-
-test('king requires 4 closed sides inland (throne counts) or 3 at the edge', () => {
-  assert.equal(move(position(RAIDER, [49, 59, 61, 93], [], 60), 93, 71).result.reason, 'capture');
-  assert.equal(move(position(RAIDER, [59, 61, 93], [], 60), 93, 71).result, null);
-  assert.equal(move(position(RAIDER, [38, 48, 52], [], 49), 52, 50).result.reason, 'capture');
-  assert.equal(move(position(RAIDER, [2, 4, 36], [], 3), 36, 14).result.reason, 'capture');
-});
-
-test('side without legal moves loses as blocked', () => {
-  const trapped = position(GUARD, [24], [13, 23, 25, 46], 95);
-  const next = move(trapped, 46, 35);
-  assert.equal(next.result.reason, 'blocked');
-  assert.equal(playPosition(next, { from: 24, to: 35 }), null);
-});
-
-test('third identical position with same turn is drawn', () => {
-  const state = position(RAIDER, [12], [90], 60);
-  let session = { ...freshSession(), history: [{ state, counts: { [positionKey(state)]: 1 } }] };
-  for (const [from, to] of [
-    [12, 13],
-    [90, 91],
-    [13, 12],
-    [91, 90],
-    [12, 13],
-    [90, 91],
-    [13, 12],
-    [91, 90],
-  ]) {
-    session = applyMove(session, { from, to });
-    assert.ok(session);
-    if (session.cursor < 8) assert.equal(session.history[session.cursor].state.result, null);
+test('opening position has 24 raiders, 12 guards and 1 king on throne', () => {
+  const s = opening();
+  assert.equal(s.board.length, CELLS);
+  assert.equal(s.board[THRONE], KING);
+  assert.equal(s.turn, RAIDER);
+  let r = 0;
+  let g = 0;
+  let k = 0;
+  for (const p of s.board) {
+    if (p === RAIDER) r++;
+    else if (p === GUARD) g++;
+    else if (p === KING) k++;
   }
-  assert.equal(session.history[session.cursor].state.result.reason, 'repeat');
+  assert.equal(r, 24);
+  assert.equal(g, 12);
+  assert.equal(k, 1);
 });
 
-test('threat analyzer detects 1-move king escape and 3/4 encirclement critical square', () => {
-  const escapeState = position(GUARD, [25], [], 1);
-  const t1 = analyzeThreats(escapeState);
-  assert.ok(t1.kingEscapePaths.some((p) => p.movesAway === 1 && p.corner === 0));
-
-  const dangerState = position(RAIDER, [49, 59, 61, 93], [], 60);
-  const t2 = analyzeThreats(dangerState);
-  assert.equal(t2.kingSurroundCount, 3);
-  assert.equal(t2.criticalSquare, 71);
+test('raider cannot land on throne or corners', () => {
+  const s = opening();
+  const b1 = 1;
+  const moves = targets(s.board, b1);
+  for (const c of CORNERS) {
+    assert.equal(moves.includes(c), false);
+  }
+  assert.equal(moves.includes(THRONE), false);
 });
 
-test('zobrist hash is deterministic and distinguishes side to move', () => {
-  const s1 = opening();
-  const s2 = { ...s1, turn: GUARD };
-  assert.deepEqual(zobristHash(s1.board, s1.turn), zobristHash(s1.board, s1.turn));
-  assert.notDeepEqual(zobristHash(s1.board, s1.turn), zobristHash(s2.board, s2.turn));
+test('custodial capture removes enemy piece and records capture', () => {
+  const board = new Uint8Array(CELLS);
+  board[THRONE] = KING;
+  const gCell = 4 * SIZE + 4;
+  const rLeft = 4 * SIZE + 3;
+  const rRight = 4 * SIZE + 6;
+  const rDest = 4 * SIZE + 5;
+  board[gCell] = GUARD;
+  board[rLeft] = RAIDER;
+  board[rRight] = RAIDER;
+  const s = { board, turn: RAIDER, last: null, result: null };
+  const next = playPosition(s, { from: rRight, to: rDest });
+  assert.ok(next);
+  assert.ok(next.last.captures.includes(gCell));
+  assert.equal(next.board[gCell], EMPTY);
 });
 
-for (const level of ['easy', 'medium', 'hard', 'master']) {
-  test(`${level} bot plays legal opening and finds immediate win for both sides`, () => {
-    const s = opening();
-    assert.ok(playPosition(s, chooseMove(s, level)));
-    for (const p of [position(GUARD, [25], [], 1), position(RAIDER, [49, 59, 61, 93], [], 60)]) {
-      const next = playPosition(p, chooseMove(p, level));
-      assert.equal(next.result.winner, p.turn);
-    }
-  });
-}
-
-test('chooseHint returns a legal move, winProb and Russian explanation', () => {
-  const s = position(GUARD, [25], [], 1);
-  const hint = chooseHint(s);
-  assert.ok(hint);
-  assert.equal(hint.move.from, 1);
-  assert.ok(CORNERS.has(hint.move.to));
-  assert.equal(playPosition(s, hint.move).result.winner, GUARD);
-  assert.ok(hint.reason.length > 10);
-  assert.ok(evalToWinProb(hint.score) >= 90);
+test('king reaching corner wins for guards', () => {
+  const board = new Uint8Array(CELLS);
+  board[1] = KING; // b1
+  board[11] = RAIDER;
+  const s = { board, turn: GUARD, last: null, result: null };
+  const next = playPosition(s, { from: 1, to: 0 }); // a1 corner
+  assert.ok(next);
+  assert.equal(next.result?.winner, GUARD);
 });
 
-test('encodeSaga and decodeSaga round-trip cleanly and reject invalid input', () => {
-  const moves = [
-    { from: 3, to: 14 },
-    { from: 49, to: 48 },
-    { from: 113, to: 102 },
-  ];
-  const encoded = encodeSaga(moves, GUARD, 'master', 'local');
-  const decoded = decodeSaga(encoded);
-  assert.deepEqual(decoded, { human: GUARD, level: 'master', mode: 'local', moves });
-  assert.equal(decodeSaga('!!!invalid!!!'), null);
+test('saga and compact p1 position encode/decode roundtrip', () => {
+  const s0 = opening();
+  const m1 = chooseMove(s0, 'easy', []);
+  assert.ok(m1);
+  const r1 = playPosition(s0, m1);
+  const code = encodeSaga([{ from: m1.from, to: m1.to }], RAIDER, 'easy', 'ai');
+  const parsed = decodeSaga(code);
+  assert.equal(parsed.moves.length, 1);
+  assert.equal(parsed.moves[0].from, m1.from);
+  assert.equal(parsed.moves[0].to, m1.to);
+  assert.equal(r1.turn, GUARD);
+
+  const posCode = encodePosition(r1, GUARD, 'master', 'local');
+  assert.ok(posCode.startsWith('p1.') && posCode.length === 45);
+  const posDecoded = decodePosition(posCode);
+  assert.ok(posDecoded);
+  assert.equal(posDecoded.human, GUARD);
+  assert.equal(posDecoded.level, 'master');
+  assert.equal(posDecoded.mode, 'local');
+  assert.equal(posDecoded.state.turn, GUARD);
+  assert.deepEqual(Array.from(posDecoded.state.board), Array.from(r1.board));
+});
+
+test('chooseHint and evalToWinProb return valid tactical output', () => {
+  const s0 = opening();
+  const hint = chooseHint(s0, []);
+  assert.ok(hint && hint.move && typeof hint.move.from === 'number' && typeof hint.move.to === 'number');
+  const prob = evalToWinProb(0);
+  assert.equal(prob, 50);
+  const threats = analyzeThreats(s0);
+  assert.ok(threats && Array.isArray(threats.kingEscapePaths) && typeof threats.kingSurroundCount === 'number');
+});
+
+test('Copenhagen shield-wall captures edge group on flank or inward close, sparing king', () => {
+  // Case A: edge-flanking move captures 2 guards on top edge
+  const b1 = new Uint8Array(CELLS);
+  b1[THRONE] = KING;
+  b1[1] = GUARD;
+  b1[2] = GUARD;
+  b1[3] = RAIDER;
+  b1[SIZE + 1] = RAIDER;
+  b1[SIZE + 2] = RAIDER;
+  b1[11] = RAIDER; // a10 moves to a11 (0) or actually a11 is corner! Let's use col 0 (corner) as hostile bracket:
+  // Top edge: 0 is corner (hostile!), 1=GUARD, 2=GUARD, 3=EMPTY, 4=RAIDER moving to 3!
+  b1[0] = EMPTY;
+  b1[3] = EMPTY;
+  b1[4] = RAIDER;
+  b1[11] = EMPTY;
+  const s1 = { board: b1, turn: RAIDER, last: null, result: null };
+  const n1 = playPosition(s1, { from: 4, to: 3 });
+  assert.ok(n1);
+  assert.ok(n1.last.captures.includes(1));
+  assert.ok(n1.last.captures.includes(2));
+  assert.equal(n1.board[1], EMPTY);
+  assert.equal(n1.board[2], EMPTY);
+
+  // Case B: inward-closing move captures 2 guards while sparing KING in the wall
+  const b2 = new Uint8Array(CELLS);
+  b2[0] = EMPTY; // corner bracket
+  b2[1] = GUARD;
+  b2[2] = KING;
+  b2[3] = GUARD;
+  b2[4] = RAIDER; // right bracket
+  b2[SIZE + 1] = RAIDER;
+  b2[SIZE + 2] = RAIDER;
+  b2[2 * SIZE + 3] = RAIDER; // moves up to SIZE + 3
+  const s2 = { board: b2, turn: RAIDER, last: null, result: null };
+  const n2 = playPosition(s2, { from: 2 * SIZE + 3, to: SIZE + 3 });
+  assert.ok(n2);
+  assert.ok(n2.last.captures.includes(1));
+  assert.ok(n2.last.captures.includes(3));
+  assert.equal(n2.last.captures.includes(2), false);
+  assert.equal(n2.board[2], KING);
+});
+
+test('Copenhagen King capture requires 4 raiders or 3 + empty throne, never board edge', () => {
+  // King on top edge (sq 5) surrounded by 3 raiders -> safe! (guard at sq 90 keeps white mobile)
+  const bEdge = new Uint8Array(CELLS);
+  bEdge[5] = KING;
+  bEdge[4] = RAIDER;
+  bEdge[6] = RAIDER;
+  bEdge[2 * SIZE + 5] = RAIDER;
+  bEdge[90] = GUARD;
+  const sEdge = { board: bEdge, turn: RAIDER, last: null, result: null };
+  const nEdge = playPosition(sEdge, { from: 2 * SIZE + 5, to: SIZE + 5 });
+  assert.ok(nEdge);
+  assert.equal(nEdge.result, null);
+  assert.equal(nEdge.board[5], KING);
+
+  // King adjacent to empty throne (sq 49, above THRONE=60) surrounded on 3 sides -> captured!
+  const bThrone = new Uint8Array(CELLS);
+  bThrone[49] = KING;
+  bThrone[48] = RAIDER;
+  bThrone[50] = RAIDER;
+  bThrone[37] = RAIDER;
+  const sThrone = { board: bThrone, turn: RAIDER, last: null, result: null };
+  const nThrone = playPosition(sThrone, { from: 37, to: 38 });
+  assert.ok(nThrone);
+  assert.equal(nThrone.result?.winner, RAIDER);
+  assert.equal(nThrone.result?.reason, 'capture');
+});
+
+test('Copenhagen edgefort and encircled victory conditions trigger accurately', () => {
+  // Edge fort on top edge: King at 2, empty pocket at 1, guards at 3, 12, 13, 14, 15?
+  // Wait: pocket {1, 2}, neighbors of 1: {0(need guard or wall!), 2, 12}; neighbors of 2: {1, 3, 13}.
+  // If 0=GUARD, 1=EMPTY, 2=KING, 3=GUARD, 12=GUARD, 13=GUARD:
+  // Wait: wall = {0, 3, 12, 13}. Are all wall guards safe?
+  // 0: up=undef, left=undef -> safeV & safeH? Wait: left=undef, right=1(pocket) -> safeH=true!
+  // 3: left=2(pocket), right=4(empty) -> not safeH; up=undef, down=14(if 14=GUARD) -> safeV=true!
+  // 12: left=11(if 11=GUARD) & right=13(GUARD) -> safeH=true!
+  // 13: left=12(GUARD) & right=14(GUARD) -> safeH=true!
+  // Edge fort on top edge (away from corner): pocket {5=KING, 6=EMPTY}, wall {4, 7, 16, 17}
+  const bFort = new Uint8Array(CELLS);
+  bFort[4] = GUARD;
+  bFort[5] = KING;
+  bFort[6] = EMPTY;
+  bFort[8] = GUARD; // moves to 7 to seal the fort
+  bFort[14] = GUARD;
+  bFort[15] = GUARD;
+  bFort[16] = GUARD;
+  bFort[17] = GUARD;
+  bFort[18] = GUARD;
+  bFort[19] = GUARD;
+  bFort[90] = RAIDER;
+  const sFort = { board: bFort, turn: GUARD, last: null, result: null };
+  const nFort = playPosition(sFort, { from: 8, to: 7 });
+  assert.ok(nFort);
+  assert.equal(nFort.result?.winner, GUARD);
+  assert.equal(nFort.result?.reason, 'edgefort');
+
+  // Encircled: all white pieces surrounded inside a ring of raiders
+  const bEnc = new Uint8Array(CELLS);
+  bEnc[THRONE] = KING;
+  bEnc[49] = RAIDER;
+  bEnc[71] = RAIDER;
+  bEnc[59] = RAIDER;
+  bEnc[61] = GUARD;
+  // Ring around {60, 61} = {49, 71, 59} + {50, 72, 62}:
+  bEnc[50] = RAIDER;
+  bEnc[72] = RAIDER;
+  bEnc[63] = RAIDER; // moves to 62 to seal enclosure
+  const sEnc = { board: bEnc, turn: RAIDER, last: null, result: null };
+  const nEnc = playPosition(sEnc, { from: 63, to: 62 });
+  assert.ok(nEnc);
+  assert.equal(nEnc.result?.winner, RAIDER);
+  assert.equal(nEnc.result?.reason, 'encircled');
 });

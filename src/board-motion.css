@@ -15,9 +15,12 @@
 
 .selection-seal {
   position: absolute;
+  inset: 0;
+  margin: auto;
   display: grid;
   place-items: center;
-  inset: 3%;
+  width: calc(var(--token-size) * 1.18);
+  height: calc(var(--token-size) * 1.18);
   z-index: 1;
   pointer-events: none;
   border-radius: 50%;
@@ -45,11 +48,27 @@
   );
   mask: radial-gradient(circle closest-side, transparent 84%, #000 87% 99%, transparent 100%);
   border-radius: 50%;
+  animation: seal-spin 14s linear infinite;
+}
+
+@keyframes seal-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal-notches {
+    animation: none;
+  }
 }
 
 .grid .cell.selected .medallion {
-  transform: translateY(-4%) scale(1.04);
-  filter: drop-shadow(0 5px 5px rgb(10 16 24 / 0.75));
+  transform: scale(1.02);
+  filter: drop-shadow(0 4px 6px rgb(10 6 10 / 0.72));
 }
 
 .grid .cell[data-dragging='true'] .medallion {
@@ -73,9 +92,9 @@
 }
 
 .drag-ghost .medallion {
-  width: 86%;
-  height: 86%;
-  filter: drop-shadow(0 12px 14px rgb(6 12 18 / 0.72));
+  width: var(--token-size);
+  height: var(--token-size);
+  filter: drop-shadow(0 8px 10px rgb(6 12 18 / 0.68));
 }
 
 .board-motion {
@@ -101,10 +120,36 @@
   height: calc(100% / 11);
 }
 .motion-square .medallion {
-  width: 84%;
-  height: 84%;
-  filter: drop-shadow(0 4px 4px rgb(12 18 26 / 0.65));
+  width: var(--token-size);
+  height: var(--token-size);
+  filter: drop-shadow(0 2px 3px rgb(12 18 26 / 0.65));
   z-index: 1;
+}
+
+.motion-square.capture-ghost {
+  overflow: visible;
+  z-index: 3;
+}
+
+.capture-swords {
+  position: absolute;
+  width: calc(var(--token-size) * 2.15);
+  height: calc(var(--token-size) * 2.15);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(0 3px 5px rgba(8, 12, 18, 0.74));
+  will-change: transform, opacity;
+}
+
+.capture-swords-strip {
+  display: block;
+  width: 2000%;
+  height: 100%;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
 }
 
 .flight-aura,

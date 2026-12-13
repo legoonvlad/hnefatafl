@@ -1,0 +1,29 @@
+[
+  {
+    "name": "token_raider",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_raider",
+    "prompt": "ROLE: 2D hand-drawn indie tabletop game illustrator (The Banner Saga & hand-inked comic art style). PRIMARY TASK: Paint a single top-down orthographic circular wooden Hnefatafl board-game disc token for the Raiders faction. SUBJECT & STYLE: One perfectly circular top-down flat wooden draughts piece centered in the frame (86 percent width), hand-drawn with crisp medium-thick black ink outlines and matte cel-shaded gouache coloring. Made of dark smoked bog-oak / charred walnut wood (#3d2c24 and #2b1e18) with one simple hand-inked wooden bevel ring, 4 clean hand-inked wood grain strokes, and ONE large, simple, bold carved Norse Raven head in profile in the center painted in warm parchment bone (#dfd0b4) and muted crimson-rust (#a84232), outlined in crisp black ink. Chunky, minimal, iconic readability at 40px. CONSTRAINTS: Strict 2D hand-drawn inked illustration — NO 3D CGI photorealism, NO metallic surfaces, NO rivets, NO intricate knotwork or tiny noisy details. Isolated on a flat pure solid #FFFFFF white background with ZERO drop shadow outside the black ink border, no text."
+  },
+  {
+    "name": "token_guard",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard",
+    "prompt": "ROLE: 2D hand-drawn indie tabletop game illustrator (The Banner Saga & hand-inked comic art style). PRIMARY TASK: Paint a single top-down orthographic circular wooden Hnefatafl board-game disc token for the Defenders faction. SUBJECT & STYLE: One perfectly circular top-down flat wooden draughts piece centered in the frame (86 percent width), hand-drawn with crisp medium-thick black ink outlines and matte cel-shaded gouache coloring. Made of warm pale birch / ash wood (#e2d2b0 and #c8b288) with one simple hand-inked wooden bevel ring, 4 clean hand-inked wood grain strokes, and ONE large, simple, bold carved Viking heater-shield emblem in the center painted in deep fjord slate-blue (#385c78) and dark burned wood (#332419), outlined in crisp black ink. Chunky, minimal, iconic readability at 40px. CONSTRAINTS: Strict 2D hand-drawn inked illustration — NO 3D CGI photorealism, NO metallic surfaces, NO rivets, NO tiny intricate filigree. Isolated on a flat pure solid #FFFFFF white background with ZERO drop shadow outside the black ink border, no text."
+  },
+  {
+    "name": "token_king",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king",
+    "prompt": "ROLE: 2D hand-drawn indie tabletop game illustrator (The Banner Saga & hand-inked comic art style). PRIMARY TASK: Paint a single top-down orthographic circular royal Konung wooden Hnefatafl disc token. SUBJECT & STYLE: One perfectly circular top-down flat wooden draughts piece centered in the frame (88 percent width), hand-drawn with crisp medium-thick black ink outlines and matte cel-shaded gouache coloring. Made of rich honey-amber yew / golden oak wood (#dfa349 and #bd7d2e) with a clean double hand-inked circular wooden rim, 4 clean hand-inked wood grain strokes, and ONE large, simple, bold 3-point Viking royal crown carved in the center in deep umber (#2b1c12) with warm pale-gold (#f4cf7a) trim, outlined in crisp black ink. Unmistakably royal yet clean and chunky at 40px. CONSTRAINTS: Strict 2D hand-drawn inked illustration — NO 3D CGI photorealism, NO metallic sheen, NO rivets, NO tiny intricate filigree. Isolated on a flat pure solid #FFFFFF white background with ZERO drop shadow outside the black ink border, no text."
+  }
+]
