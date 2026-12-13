@@ -169,6 +169,7 @@ export function Board({
               className="grid"
               style={gridStyle}
               ref={grid}
+              data-selected-side={selected !== null ? (sideOf(state.board[selected]) === RAIDER ? 'raider' : 'guard') : ''}
               role="group"
               aria-label="Клетки поля 11 на 11. Стрелки для перемещения, ввод или пробел для выбора."
               onPointerMove={dragHandlers.onPointerMove}

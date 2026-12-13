@@ -95,7 +95,7 @@ export function BoardMotion({ gridRef, motion, Token, theme }) {
     const total = motionDuration(motion, reduced);
     const animations = [];
     const actor = overlay.querySelector('.flight-piece');
-    const impact = overlay.querySelector('.arrival-ring');
+    const impact = overlay.querySelector('.arrival-pulse');
     const trail = overlay.querySelector('.flight-trail');
     const { dx, dy, horizontal } = pathGeometry(theme, motion.from, motion.to);
 
@@ -148,7 +148,8 @@ export function BoardMotion({ gridRef, motion, Token, theme }) {
           actor.querySelector('.medallion'),
           [
             { transform: 'translateY(0%) scale(1)' },
-            { transform: 'translateY(-6%) scale(1.06)', offset: 0.32 },
+            { transform: 'translateY(-6%) scale(1.06)', offset: 0.34 },
+            { transform: 'translateY(1%) scale(0.97)', offset: 0.84 },
             { transform: 'translateY(0%) scale(1)' },
           ],
           { duration: flight, easing: settleCurve }
@@ -180,11 +181,11 @@ export function BoardMotion({ gridRef, motion, Token, theme }) {
       animate(
         impact,
         [
-          { opacity: 0, transform: 'scale(0.82)' },
-          { opacity: 0.9, transform: 'scale(0.96)', offset: 0.28 },
-          { opacity: 0, transform: 'scale(1.16)' },
+          { opacity: 0, transform: 'scale(0.65)' },
+          { opacity: 0.72, transform: 'scale(1)', offset: 0.35 },
+          { opacity: 0, transform: 'scale(1.22)' },
         ],
-        { delay: Math.max(0, flight - 35), duration: 125, easing: settleCurve }
+        { delay: Math.max(0, flight - 35), duration: 260, easing: settleCurve }
       );
     }
 
@@ -279,7 +280,7 @@ export function BoardMotion({ gridRef, motion, Token, theme }) {
         </span>
       ))}
       <span className="motion-square" style={destination}>
-        <i className="arrival-ring" />
+        <i className="arrival-pulse" />
       </span>
       <span className="motion-square flight-piece" style={destination}>
         <i className="flight-aura" />

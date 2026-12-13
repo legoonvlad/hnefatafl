@@ -12,7 +12,7 @@ import {
 import { Board } from './Board.jsx';
 import { Dialogs } from './Dialogs.jsx';
 import { Footer } from './content.jsx';
-import { FinaleOverlay, LogoBrand, TornEdge } from './VikingChrome.jsx';
+import { BannerFrame, FinaleOverlay, LogoBrand, ShieldCounter, TornEdge } from './VikingChrome.jsx';
 import {
   GUARD,
   KING,
@@ -67,7 +67,7 @@ function usePreload() {
     if (!loader) return;
     function reveal() {
       if (!active || exitTimer) return;
-      const minimum = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 620;
+      const minimum = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3200;
       exitTimer = setTimeout(() => {
         loader.classList.add('arrived');
         loader.setAttribute('aria-hidden', 'true');
@@ -75,6 +75,7 @@ function usePreload() {
       }, Math.max(0, minimum - performance.now()));
     }
     const files = [
+      'saga-panorama.webp',
       'board-barrow.webp',
       'token-raider.webp',
       'token-guard.webp',
@@ -90,7 +91,7 @@ function usePreload() {
       }),
       document.fonts.ready,
     ]).then(reveal);
-    const timeout = setTimeout(reveal, 4000);
+    const timeout = setTimeout(reveal, 5500);
     return () => {
       active = false;
       clearTimeout(exitTimer);
@@ -140,9 +141,7 @@ function FactionCard({ side, session, board, motion }) {
         <small>{roleLabel}</small>
         <b>{isRaider ? 'Нападающие' : 'Защитники'}</b>
       </div>
-      <strong className="faction-count" aria-label={'Фигур на поле ' + onBoard}>
-        {onBoard}
-      </strong>
+      <ShieldCounter count={onBoard} active={isTurn} side={isRaider ? 'raider' : 'guard'} />
     </div>
   );
 }
@@ -246,7 +245,8 @@ export function App() {
       }
       const theme = themeRef.current;
       const dest = sqToWorldPct(motionState.to, theme);
-      vfxRef.current?.triggerBurst({ ...dest, kind: 'settle' });
+      const side = motionState.piece === RAIDER ? 'raider' : 'guard';
+      vfxRef.current?.triggerBurst({ ...dest, kind: 'settle', side });
     }, settleAt);
 
     let captureTimer = null;
@@ -533,14 +533,14 @@ export function App() {
           : '');
 
   const hudLeft = (
-    <div className="arena-hud-card hud-factions" aria-label="Стороны партии">
+    <BannerFrame active={!result} className="hud-factions" aria-label="Стороны партии">
       <FactionCard side={RAIDER} session={session} board={state.board} motion={motionState} />
       <FactionCard side={GUARD} session={session} board={state.board} motion={motionState} />
-    </div>
+    </BannerFrame>
   );
 
   const hudRight = (
-    <div className={'arena-hud-card hud-status' + (result ? ' has-result' : '')} aria-live="polite">
+    <BannerFrame active={!!result} className={'hud-status' + (result ? ' has-result' : '')} aria-live="polite">
       <div className="hud-status-head">
         <span className="turn-no">Ход {String(ply + (result ? 0 : 1)).padStart(2, '0')}</span>
         <h1 id="game-title">{headline}</h1>
@@ -586,7 +586,7 @@ export function App() {
           </button>
         )}
       </div>
-    </div>
+    </BannerFrame>
   );
 
   const finaleOverlay =

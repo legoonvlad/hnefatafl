@@ -10,59 +10,71 @@ export const BattleVFX = forwardRef(function BattleVFX({ enabled }, ref) {
   const burstsRef = useRef([]);
 
   useImperativeHandle(ref, () => ({
-    triggerBurst({ xPct, yPct, kind = 'capture' }) {
+    triggerBurst({ xPct, yPct, kind = 'capture', side = 'guard' }) {
       const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
       if (mq.matches) return;
       const now = performance.now();
 
       if (kind === 'settle') {
-        burstsRef.current.push({
-          kind: 'ring',
-          xPct,
-          yPct,
-          start: now,
-          dur: 420,
-          color: 'rgba(226, 198, 138, 0.55)',
-          maxR: 0.032,
-        });
-        for (let i = 0; i < 8; i++) {
-          const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
-          const spd = 0.00004 + Math.random() * 0.00005;
+        for (let i = 0; i < 6; i++) {
+          const ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.65;
+          const spd = 0.000018 + Math.random() * 0.000024;
           burstsRef.current.push({
-            kind: 'spark',
-            xPct,
-            yPct,
+            kind: 'dust',
+            xPct: xPct + Math.cos(ang) * 0.006,
+            yPct: yPct + Math.sin(ang) * 0.006,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd,
-            start: now,
-            dur: 380,
-            r: 1.5 + Math.random() * 1.3,
-            color: 'rgba(232, 214, 178, 0.75)',
+            vy: Math.sin(ang) * spd - 0.000008,
+            start: now + i * 16,
+            dur: 520 + Math.random() * 200,
+            r: 10 + Math.random() * 12,
+            alpha: 0.18 + Math.random() * 0.08,
+            color: '196, 186, 158',
+          });
+        }
+        for (let i = 0; i < 4; i++) {
+          burstsRef.current.push({
+            kind: 'wisp',
+            xPct: xPct + (Math.random() - 0.5) * 0.022,
+            yPct: yPct + (Math.random() - 0.5) * 0.014,
+            vx: (Math.random() - 0.5) * 0.000012,
+            vy: -0.000024 - Math.random() * 0.000018,
+            phase: Math.random() * Math.PI * 2,
+            start: now + 30 + i * 35,
+            dur: 580 + Math.random() * 220,
+            r: 2.2 + Math.random() * 1.4,
+            color: side === 'raider' ? 'rgba(154, 214, 248, 0.85)' : 'rgba(242, 204, 124, 0.85)',
           });
         }
       } else if (kind === 'capture') {
-        burstsRef.current.push({
-          kind: 'ring',
-          xPct,
-          yPct,
-          start: now,
-          dur: 560,
-          color: 'rgba(255, 168, 72, 0.85)',
-          maxR: 0.055,
-        });
-        for (let i = 0; i < 20; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = 0.00006 + Math.random() * 0.00014;
+        for (let i = 0; i < 4; i++) {
+          const ang = (Math.PI * 2 * i) / 4 + Math.random() * 0.5;
           burstsRef.current.push({
-            kind: 'spark',
+            kind: 'dust',
+            xPct,
+            yPct,
+            vx: Math.cos(ang) * 0.000028,
+            vy: Math.sin(ang) * 0.000028 - 0.00001,
+            start: now + i * 20,
+            dur: 560 + Math.random() * 180,
+            r: 14 + Math.random() * 12,
+            alpha: 0.24,
+            color: '54, 28, 32',
+          });
+        }
+        for (let i = 0; i < 16; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 0.00009 + Math.random() * 0.00017;
+          burstsRef.current.push({
+            kind: 'slashSpark',
             xPct,
             yPct,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 0.00003,
-            start: now,
-            dur: 520 + Math.random() * 240,
-            r: 1.8 + Math.random() * 2.2,
-            color: i % 3 === 0 ? 'rgba(255, 224, 140, 0.95)' : 'rgba(244, 114, 62, 0.92)',
+            vy: Math.sin(ang) * spd - 0.00002,
+            start: now + Math.random() * 50,
+            dur: 420 + Math.random() * 220,
+            len: 9 + Math.random() * 11,
+            color: i % 2 === 0 ? '#f4f8fc' : '#f4a261',
           });
         }
       } else if (kind === 'kingCapture') {
@@ -217,6 +229,52 @@ export const BattleVFX = forwardRef(function BattleVFX({ enabled }, ref) {
             ctx.lineWidth = 2.2 * (1 - p * 0.6);
             ctx.beginPath();
             ctx.arc(b.xPct * w, b.yPct * h, rad, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          } else if (b.kind === 'dust') {
+            b.vx *= 0.93;
+            b.vy *= 0.93;
+            b.xPct += b.vx * dt;
+            b.yPct += b.vy * dt;
+            const rad = b.r * (0.65 + p * 0.75);
+            const a = b.alpha * Math.sin(Math.min(1, p) * Math.PI) * (1 - p * 0.35);
+            const cx = b.xPct * w;
+            const cy = b.yPct * h;
+            const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+            grad.addColorStop(0, `rgba(${b.color}, ${a.toFixed(3)})`);
+            grad.addColorStop(1, `rgba(${b.color}, 0)`);
+            ctx.fillStyle = grad;
+            ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+          } else if (b.kind === 'wisp') {
+            b.phase += dt * 0.006;
+            b.xPct += (b.vx + Math.sin(b.phase) * 0.000006) * dt;
+            b.yPct += b.vy * dt;
+            ctx.save();
+            ctx.globalAlpha = Math.sin(Math.min(1, p) * Math.PI) * 0.85;
+            ctx.fillStyle = b.color;
+            ctx.beginPath();
+            ctx.arc(b.xPct * w, b.yPct * h, b.r * (1 - p * 0.45), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (b.kind === 'slashSpark') {
+            b.vx *= 0.94;
+            b.vy *= 0.94;
+            const px = b.xPct * w;
+            const py = b.yPct * h;
+            b.xPct += b.vx * dt;
+            b.yPct += b.vy * dt;
+            const nx = b.xPct * w;
+            const ny = b.yPct * h;
+            const ang = Math.atan2(ny - py, nx - px);
+            const len = b.len * (1 - p * 0.65);
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - p);
+            ctx.strokeStyle = b.color;
+            ctx.lineWidth = 2 * (1 - p * 0.5);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(nx - Math.cos(ang) * len, ny - Math.sin(ang) * len);
+            ctx.lineTo(nx, ny);
             ctx.stroke();
             ctx.restore();
           } else if (b.kind === 'spark') {

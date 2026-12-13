@@ -154,21 +154,25 @@
   will-change: transform;
 }
 
-.flight-aura,
-.arrival-ring {
+.flight-aura {
   position: absolute;
   inset: 8%;
-  border: 1px solid rgb(var(--seal-light) / 0.95);
+  border: 1px solid rgb(var(--seal-light) / 0.85);
   border-radius: 50%;
-  box-shadow:
-    0 0 0 1px rgb(var(--seal-ink) / 0.85),
-    0 0 8px 2px rgb(var(--seal-fire) / 0.78);
+  background: rgb(var(--seal-fire) / 0.16);
+  box-shadow: 0 0 8px 2px rgb(var(--seal-fire) / 0.6);
 }
-.flight-aura {
-  background: rgb(var(--seal-fire) / 0.2);
-}
-.arrival-ring {
-  inset: 1%;
+.arrival-pulse {
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(var(--seal-light) / 0.32) 0%,
+    rgb(var(--seal-fire) / 0.26) 46%,
+    transparent 74%
+  );
+  pointer-events: none;
 }
 
 .flight-trail {

@@ -9,29 +9,49 @@
       content="Хнефатафл — скандинавская тактическая игра по копенгагенским правилам 11 на 11."
     />
     <link rel="icon" type="image/webp" href="%BASE_URL%assets/logo-crest.webp" />
+    <link rel="preload" as="image" href="%BASE_URL%assets/saga-panorama.webp" />
     <link rel="preload" as="image" href="%BASE_URL%assets/board-barrow.webp" />
     <title>Хнефатафл</title>
     <style>
       body{margin:0;background:#12060a;color:#f1e4cc}
-      #voyage{position:fixed;inset:0;z-index:100;isolation:isolate;display:grid;place-content:center;text-align:center;gap:14px;align-items:center;background:#16060b;transition:opacity .28s ease-out,visibility .28s ease-out}
-      #voyage:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 42%, rgba(92,22,34,.42), rgba(16,4,8,.94))}
-      #voyage .voyage-art{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:.26;filter:blur(6px)}
+      #voyage{position:fixed;inset:0;z-index:100;isolation:isolate;overflow:hidden;display:flex;align-items:center;background:#070205;transition:opacity .55s ease-out,visibility .55s ease-out}
       #voyage.arrived{opacity:0;visibility:hidden;pointer-events:none}
-      #voyage img{width:88px;height:88px;margin:auto;filter:drop-shadow(0 8px 18px #000a)}
-      #voyage strong{font:normal clamp(28px,5vw,48px) Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#f1e4cc}
-      #voyage small{font:13px Georgia,serif;letter-spacing:.05em;color:#cbb8a8}
-      .load-track{width:128px;height:2px;margin:0 auto;background:rgba(216,178,106,.24);overflow:hidden}.load-track i{display:block;width:45%;height:100%;background:#d8b26a;animation:sail 1.1s ease-in-out infinite alternate}
-      @keyframes sail{to{transform:translateX(124%)}}
-      @media(prefers-reduced-motion:reduce){#voyage{transition:none}.load-track i{animation:none}}
+      #voyage .voyage-art{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;object-position:68% center;animation:voyage-drift 4.8s ease-out forwards}
+      #voyage .voyage-vignette{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#060205 0%,#090307 32%,rgba(9,3,7,.72) 52%,rgba(9,3,7,.14) 76%,transparent 100%),radial-gradient(ellipse at 72% 50%,transparent 35%,rgba(6,2,5,.65) 100%)}
+      #voyage .voyage-filaments{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;opacity:.55}
+      #voyage .voyage-lockup{position:relative;z-index:2;max-width:520px;margin-left:clamp(28px,9vw,130px);padding-right:24px;display:grid;justify-items:start;gap:12px;text-align:left}
+      #voyage .voyage-emblem{width:64px;height:64px;color:#f8f1e4;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7));margin-bottom:4px}
+      #voyage strong{font:600 clamp(30px,4.4vw,52px)/1.05 Georgia,serif;letter-spacing:.24em;text-transform:uppercase;color:#f8f1e4;text-shadow:0 4px 20px rgba(0,0,0,.8)}
+      #voyage .voyage-sub{font:400 clamp(11px,1.1vw,13px)/1.4 Georgia,serif;letter-spacing:.26em;text-transform:uppercase;color:#cbb082;margin-top:-4px}
+      #voyage .load-track{width:min(260px,62vw);height:2px;margin-top:8px;background:rgba(216,178,106,.22);overflow:hidden;border-radius:2px}
+      #voyage .load-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#b9323c,#e5b869,#fff0c8);transform-origin:left center;transform:scaleX(0);animation:voyage-fill 3.2s cubic-bezier(.22,1,.36,1) forwards}
+      #voyage small{font:13px Georgia,serif;letter-spacing:.06em;color:#bca996}
+      @keyframes voyage-drift{from{transform:scale(1)}to{transform:scale(1.07)}}
+      @keyframes voyage-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+      @media(max-width:680px){#voyage .voyage-vignette{background:linear-gradient(180deg,rgba(6,2,5,.4) 0%,rgba(6,2,5,.86) 55%,#060205 100%)}#voyage .voyage-lockup{margin:auto 24px 48px;align-self:end}}
+      @media(prefers-reduced-motion:reduce){#voyage{transition:none}#voyage .voyage-art,#voyage .load-track i{animation:none;transform:none}}
     </style>
   </head>
   <body>
     <div id="voyage" role="status">
-      <img class="voyage-art" src="%BASE_URL%assets/board-barrow.webp" alt="" />
-      <img src="%BASE_URL%assets/logo-crest.webp" alt="" />
-      <strong>Hnefatafl</strong>
-      <div class="load-track"><i></i></div>
-      <small>Пробуждаем древнюю доску…</small>
+      <img class="voyage-art" src="%BASE_URL%assets/saga-panorama.webp" alt="" />
+      <div class="voyage-vignette" aria-hidden="true"></div>
+      <svg class="voyage-filaments" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M -40 620 C 340 480, 680 760, 1480 340" fill="none" stroke="rgba(244,216,155,0.22)" stroke-width="1.5" />
+        <path d="M -40 690 C 420 560, 820 820, 1480 430" fill="none" stroke="rgba(168,218,242,0.16)" stroke-width="1" />
+      </svg>
+      <div class="voyage-lockup">
+        <svg class="voyage-emblem" viewBox="0 0 128 128" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="64,10 116,64 64,118 12,64" />
+          <polygon points="64,26 100,64 64,102 28,64" stroke-opacity="0.55" stroke-width="1.8" />
+          <path d="M 52 76 L 56 48 L 68 42 L 82 48 L 71 53 C 74 62, 80 72, 86 80 L 72 78 L 64 88 L 58 78 Z" fill="currentColor" stroke="none" />
+          <circle cx="66" cy="48" r="2.2" fill="#070205" stroke="none" />
+        </svg>
+        <strong>Hnefatafl</strong>
+        <span class="voyage-sub">Сага Лесного Святилища</span>
+        <div class="load-track"><i></i></div>
+        <small>Пробуждаем древнюю доску…</small>
+      </div>
     </div>
     <noscript>
       <style>#voyage{display:none}</style>

@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { asset } from './assets.js';
 
 /**
@@ -226,6 +226,157 @@ export function FinaleOverlay({
         <TornEdge position="bottom" className="finale-torn-bottom" />
       </div>
     </div>
+  );
+}
+
+export function BannerFrame({ active = false, className = '', children, ...rest }) {
+  return (
+    <div className={`banner-frame${active ? ' is-active' : ''} ${className}`} {...rest}>
+      <span className="banner-corner banner-corner-tl" aria-hidden="true" />
+      <span className="banner-corner banner-corner-br" aria-hidden="true" />
+      <div className="banner-inner">{children}</div>
+    </div>
+  );
+}
+
+export function ShieldCounter({ count, active = false, side = 'raider' }) {
+  const prevRef = useRef(count);
+  const [impact, setImpact] = useState(null);
+
+  useEffect(() => {
+    const prev = prevRef.current;
+    if (count < prev) {
+      setImpact({ key: `${count}-${Date.now()}`, delta: prev - count });
+      const timer = setTimeout(() => setImpact(null), 900);
+      prevRef.current = count;
+      return () => clearTimeout(timer);
+    }
+    prevRef.current = count;
+  }, [count]);
+
+  const rimGradId = `shield-rim-${side}`;
+  const fieldGradId = `shield-field-${side}`;
+
+  return (
+    <motion.div
+      className={`shield-counter is-${side}${active ? ' is-active' : ''}`}
+      aria-label={`Фигур на поле ${count}`}
+      animate={
+        impact
+          ? {
+              x: [0, -5, 4, -3, 1, 0],
+              rotate: [0, -7, 5, -2, 0],
+              scale: active ? 1.07 : 1,
+            }
+          : {
+              x: 0,
+              rotate: 0,
+              scale: active ? 1.07 : 1,
+            }
+      }
+      transition={{
+        x: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
+        rotate: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
+        scale: { type: 'spring', stiffness: 320, damping: 24 },
+      }}
+    >
+      {active && (
+        <motion.span
+          className="shield-ember-aura"
+          aria-hidden="true"
+          animate={{ opacity: [0.45, 0.85, 0.45], scale: [0.96, 1.05, 0.96] }}
+          transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut' }}
+        />
+      )}
+
+      {impact && (
+        <motion.span
+          key={impact.key}
+          className="shield-delta"
+          aria-hidden="true"
+          initial={{ opacity: 0.98, y: 2, scale: 0.8 }}
+          animate={{ opacity: 0, y: -22, scale: 1.15 }}
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+        >
+          −{impact.delta}
+        </motion.span>
+      )}
+
+      <svg className="shield-svg" viewBox="0 0 64 72" aria-hidden="true">
+        <defs>
+          <linearGradient id={rimGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+            {active ? (
+              <>
+                <stop offset="0%" stopColor="#ffdf9c" />
+                <stop offset="48%" stopColor="#f08f3c" />
+                <stop offset="100%" stopColor="#c44415" />
+              </>
+            ) : (
+              <>
+                <stop offset="0%" stopColor="#c4cdd4" />
+                <stop offset="50%" stopColor="#7f8892" />
+                <stop offset="100%" stopColor="#484f58" />
+              </>
+            )}
+          </linearGradient>
+          <radialGradient id={fieldGradId} cx="50%" cy="42%" r="62%">
+            <stop offset="0%" stopColor={active ? '#5b2112' : '#411815'} />
+            <stop offset="100%" stopColor={active ? '#2b0d09' : '#1e0b0c'} />
+          </radialGradient>
+        </defs>
+
+        {/* Outer forged beveled shield silhouette with subtle battle nicks */}
+        <path
+          d="M 32 3 L 57 12 L 59 17 L 57 20 L 58 34 C 58 50 46 61 32 69 C 18 61 6 50 6 34 L 7 20 L 5 17 L 7 12 Z"
+          fill={`url(#${rimGradId})`}
+          stroke="#0e0507"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        {/* Inner beveled facet line */}
+        <path
+          d="M 32 9 L 51 16 L 52 34 C 52 46 42 56 32 62 C 22 56 12 46 12 34 L 13 16 Z"
+          fill={`url(#${fieldGradId})`}
+          stroke={active ? '#ffb364' : '#3a4149'}
+          strokeWidth="1.6"
+        />
+        {/* Subtle top rim nick & highlight */}
+        <path
+          d="M 16 14 L 32 8 L 48 14"
+          fill="none"
+          stroke={active ? '#fff0c4' : '#e4ecf2'}
+          strokeOpacity="0.6"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      {impact && (
+        <motion.span
+          key={`flash-${impact.key}`}
+          className="shield-impact-flash"
+          aria-hidden="true"
+          initial={{ opacity: 0.9, scale: 0.85 }}
+          animate={{ opacity: 0, scale: 1.35 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+        />
+      )}
+
+      <span className="shield-num-wrap">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={count}
+            className="shield-num"
+            initial={{ y: -14, opacity: 0, scale: 1.25 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 14, opacity: 0, scale: 0.78 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+          >
+            {count}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    </motion.div>
   );
 }
 
