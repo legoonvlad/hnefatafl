@@ -161,8 +161,8 @@ async function uploadAndAttachReference(page, filePath, tag) {
 }
 
 const TILE_ID_JS = `(tile) => {
-  const media = tile.querySelector("img[data-media-id], img[src]");
-  const id = media && (media.getAttribute("data-media-id") || media.getAttribute("src")?.match(/[0-9a-f]{8}-[0-9a-f-]{27}/)?.[0]);
+  const mediaEl = tile.querySelector("[data-media-id]") || tile.querySelector("img[src]");
+  const id = mediaEl && (mediaEl.getAttribute("data-media-id") || mediaEl.getAttribute("src")?.match(/[0-9a-f]{8}-[0-9a-f-]{27}/)?.[0]);
   if (id) return id;
   const title = tile.getAttribute("aria-label");
   return title ? "title:" + title : undefined;

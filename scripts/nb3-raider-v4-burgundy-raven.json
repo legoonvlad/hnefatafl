@@ -1,0 +1,38 @@
+[
+  {
+    "name": "raider_burgundy_ivory",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_burgundy_ivory",
+    "prompt": "Top-down orthographic 2D hand-drawn board-game wooden disc token, flat front-facing circle centered on a pure solid #FFFFFF white background with zero drop shadow. Match the exact thick comic black ink outlines, expressive hand-drawn wood grain lines, double concentric carved bevel rim, and cel-shaded illustrated tabletop style of the two reference tokens. Disc material: deep blackened oxblood-burgundy wood (#3d131a to #521a23) with rich dark ink wood grain — NO bright tomato red, NO flat vector clipart. Center emblem: a clean, bold heraldic Viking raven head in profile rendered in cel-shaded warm aged ivory-parchment (#dfd1b6) with dark charcoal-brown shadow washes (#2c1e1a) and a subtle antique-gold eye glint, thick comic black ink outlines matching the shield token's exact line weight and simplicity."
+  },
+  {
+    "name": "raider_burgundy_slate",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_burgundy_slate",
+    "prompt": "Top-down orthographic 2D hand-drawn board-game wooden disc token, flat front-facing circle centered on a pure solid #FFFFFF white background with zero drop shadow. Match the exact thick comic black ink outlines, expressive hand-drawn wood grain lines, double concentric carved bevel rim, and cel-shaded illustrated tabletop style of the two reference tokens. Disc material: dark aged mahogany-burgundy wood (#45161e to #2f0e14) with expressive comic ink wood grain — NO bright tomato red. Center emblem: a bold, clean heraldic Viking raven head in profile with cel-shaded steel-slate (#506478) and warm bone-ivory (#e2d4b8) panels directly echoing the slate-blue and dark-walnut cel-shading of the shield reference token, thick black comic ink outlines and uncluttered silhouette."
+  },
+  {
+    "name": "raider_burgundy_bronze",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_burgundy_bronze",
+    "prompt": "Top-down orthographic 2D hand-drawn board-game wooden disc token, flat front-facing circle centered on a pure solid #FFFFFF white background with zero drop shadow. Match the exact thick comic black ink outlines, expressive hand-drawn wood grain lines, double concentric carved bevel rim, and cel-shaded illustrated tabletop style of the two reference tokens. Disc material: deep wine-oxblood dark wood (#351018 to #4b1721) with bold comic ink wood grain — NO bright tomato red. Center emblem: a clean, bold heraldic Viking raven head in profile in cel-shaded warm antique bronze-gold (#c99c58) and warm parchment highlights (#e8dac0) with deep umber ink shading, matching the crown and shield reference tokens."
+  }
+]

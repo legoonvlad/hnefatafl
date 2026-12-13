@@ -71,6 +71,6 @@ window.__HNEFATAFL_OFFLINE__.workerUrl = URL.createObjectURL(new Blob([${safeScr
 html = html.replace(/<script[^>]*type="module"[^>]*src="[^"]+"[^>]*><\/script>/g, () => '');
 html = html.replace('</body>', () => `${prelude}\n<script type="module">${safeScript(js)}</script>\n</body>`);
 
-const outPath = path.join(project, '..', 'Играть-v3.html');
+const outPath = path.join(project, '..', 'Играть-v4.html');
 fs.writeFileSync(outPath, html, 'utf8');
 console.log('Wrote standalone:', outPath, Math.round(html.length / 1024), 'KB');

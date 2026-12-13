@@ -13,7 +13,7 @@ import {
 import { BOARD_THEME, getCellRectPct } from './session.js';
 import { BoardMotion, SelectionSeal } from './BoardMotion.jsx';
 import { BattleVFX } from './BattleVFX.jsx';
-import { ForgedCrest } from './VikingChrome.jsx';
+import { TornEdge } from './VikingChrome.jsx';
 import { useBoardDrag } from './useBoardDrag.js';
 import { asset } from './assets.js';
 
@@ -38,6 +38,8 @@ function cellCenterPct(theme, sq) {
 }
 
 export function Board({
+  frameRef,
+  expanded = false,
   state,
   activeTurn,
   canInteract,
@@ -57,7 +59,8 @@ export function Board({
   finaleOverlay,
   children,
 }) {
-  const frame = useRef(null);
+  const localFrame = useRef(null);
+  const frame = frameRef ?? localFrame;
   const grid = useRef(null);
   const ghost = useRef(null);
   const worldRef = useRef(null);
@@ -120,7 +123,30 @@ export function Board({
   );
 
   return (
-    <section ref={frame} className="board-frame" aria-label="Игровое поле">
+    <section
+      ref={frame}
+      className={'board-frame' + (expanded ? ' expanded' : '')}
+      aria-label="Игровое поле"
+    >
+      <svg className="world-mask-defs" width="0" height="0" aria-hidden="true">
+        <defs>
+          <filter id="world-torn-feather" x="-12%" y="-5%" width="124%" height="110%">
+            <feGaussianBlur stdDeviation="0.018" />
+          </filter>
+          <mask id="world-torn-mask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox">
+            <g filter="url(#world-torn-feather)">
+              <path
+                fill="white"
+                d="M 0.022,0 L 0.976,0 C 0.955,0.14 0.922,0.22 0.946,0.36 C 0.968,0.49 0.988,0.58 0.952,0.72 C 0.928,0.82 0.964,0.92 0.982,1 L 0.018,1 C 0.048,0.89 0.074,0.78 0.042,0.64 C 0.014,0.51 0.022,0.40 0.056,0.27 C 0.078,0.17 0.040,0.08 0.022,0 Z"
+              />
+              <ellipse cx="0.014" cy="0.21" rx="0.028" ry="0.11" fill="black" opacity="0.6" />
+              <ellipse cx="0.024" cy="0.69" rx="0.036" ry="0.14" fill="black" opacity="0.55" />
+              <ellipse cx="0.986" cy="0.33" rx="0.034" ry="0.13" fill="black" opacity="0.6" />
+              <ellipse cx="0.972" cy="0.81" rx="0.026" ry="0.09" fill="black" opacity="0.5" />
+            </g>
+          </mask>
+        </defs>
+      </svg>
       <div className="scene">
         <div
           className="arena-ambient-bg"
@@ -238,7 +264,7 @@ export function Board({
       {children}
 
       <div className="arena-seam" aria-hidden="true">
-        <ForgedCrest className="seam-crest" />
+        <TornEdge position="top" className="footer-torn-edge" />
       </div>
     </section>
   );

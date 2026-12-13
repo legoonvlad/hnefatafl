@@ -15,8 +15,9 @@
 
 .selection-seal {
   position: absolute;
-  inset: 0;
-  margin: auto;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
   display: grid;
   place-items: center;
   width: calc(var(--token-size) * 1.18);
@@ -40,6 +41,7 @@
 .seal-notches {
   position: absolute;
   inset: -4%;
+  transform-origin: center center;
   background: repeating-conic-gradient(
     from 0deg,
     rgb(var(--seal-ink)) 0deg 3deg,

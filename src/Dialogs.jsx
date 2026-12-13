@@ -213,7 +213,7 @@ export function Dialogs({
                     >
                       <img
                         className="choice-portrait"
-                        src={asset(id === RAIDER ? 'portrait-raider.webp' : 'portrait-guard.webp')}
+                        src={asset(id === RAIDER ? 'token-raider.webp' : 'token-guard.webp')}
                         alt=""
                       />
                       <b>{title}</b>

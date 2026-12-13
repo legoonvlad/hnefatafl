@@ -2,16 +2,18 @@
 @import '@fontsource/vollkorn-sc/latin-600.css';
 @import '@fontsource/vollkorn-sc/cyrillic-700.css';
 @import '@fontsource/vollkorn-sc/latin-700.css';
+@import '@fontsource/vollkorn/cyrillic-400.css';
+@import '@fontsource/vollkorn/latin-400.css';
+@import '@fontsource/vollkorn/cyrillic-500.css';
+@import '@fontsource/vollkorn/latin-500.css';
+@import '@fontsource/vollkorn/cyrillic-600.css';
+@import '@fontsource/vollkorn/latin-600.css';
+@import '@fontsource/vollkorn/cyrillic-700.css';
+@import '@fontsource/vollkorn/latin-700.css';
 @import '@fontsource/philosopher/cyrillic-400.css';
 @import '@fontsource/philosopher/latin-400.css';
 @import '@fontsource/philosopher/cyrillic-700.css';
 @import '@fontsource/philosopher/latin-700.css';
-@import '@fontsource/golos-text/cyrillic-400.css';
-@import '@fontsource/golos-text/latin-400.css';
-@import '@fontsource/golos-text/cyrillic-500.css';
-@import '@fontsource/golos-text/latin-500.css';
-@import '@fontsource/golos-text/cyrillic-600.css';
-@import '@fontsource/golos-text/latin-600.css';
 
 :root {
   color-scheme: dark;
@@ -30,12 +32,13 @@
   --text: #f1e4cc;
   --muted: #ccbcb0;
   --dim: #9d8b80;
-  --display: 'Vollkorn SC', 'Philosopher', Georgia, serif;
-  --serif: 'Philosopher', Georgia, serif;
-  --sans: 'Golos Text', system-ui, sans-serif;
+  --display: 'Vollkorn SC', 'Vollkorn', Georgia, serif;
+  --serif: 'Vollkorn', 'Philosopher', Georgia, serif;
+  --sans: 'Vollkorn', 'Philosopher', Georgia, serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --target-size: 28px;
-  font: 15px/1.5 var(--sans);
+  font: 15.5px/1.55 var(--serif);
+  font-variant-numeric: lining-nums;
   color: var(--text);
   background: var(--obsidian);
   scroll-behavior: smooth;
@@ -160,8 +163,8 @@ header#top {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
+  justify-content: flex-start;
+  gap: clamp(22px, 3vw, 44px);
   min-height: 60px;
   padding-block: 6px;
 }
@@ -253,6 +256,7 @@ header#top {
 }
 
 .mast-actions {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -350,6 +354,13 @@ main#arena {
   width: 100%;
 }
 
+.world-mask-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
 .scene {
   position: relative;
   width: 100%;
@@ -365,7 +376,7 @@ main#arena {
   z-index: 0;
   background-size: cover;
   background-position: center;
-  filter: blur(28px) brightness(0.36) saturate(0.85);
+  filter: blur(22px) brightness(0.42) saturate(0.92);
   transform: scale(1.08);
   pointer-events: none;
 }
@@ -375,24 +386,31 @@ main#arena {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at center, transparent 35%, rgba(16, 4, 8, 0.88) 100%),
-    linear-gradient(180deg, rgba(22, 6, 11, 0.55) 0%, transparent 18%, transparent 82%, rgba(23, 6, 12, 0.75) 100%);
+    radial-gradient(ellipse at center, transparent 35%, rgba(16, 4, 8, 0.84) 100%),
+    linear-gradient(180deg, rgba(22, 6, 11, 0.5) 0%, transparent 18%, transparent 82%, rgba(23, 6, 12, 0.72) 100%);
 }
 
 .world {
   position: relative;
   z-index: 1;
-  width: min(100%, 1600px);
+  width: 100%;
   aspect-ratio: 16 / 9;
   user-select: none;
   --torch-x: 50%;
   --torch-y: 50%;
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1120px) {
+  .scene {
+    min-height: calc(100dvh - 60px);
+  }
+
   .world {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3.2%, #000 96.8%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 3.2%, #000 96.8%, transparent 100%);
+    height: min(calc(100dvh - 60px), calc(100vw * 9 / 16));
+    width: auto;
+    max-width: 100%;
+    -webkit-mask: url(#world-torn-mask);
+    mask: url(#world-torn-mask);
   }
 }
 
@@ -497,7 +515,10 @@ main#arena {
 }
 
 .runic-target {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
   z-index: 2;
   width: 28%;
   height: 28%;
@@ -513,7 +534,10 @@ main#arena {
 }
 
 .stone-field .medallion {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
   z-index: 2;
   display: block;
   width: var(--token-size);
@@ -575,7 +599,8 @@ main#arena {
   .arena-hud-dock {
     position: absolute;
     inset: 0;
-    max-width: 1560px;
+    width: min(100%, calc((100dvh - 60px) * 16 / 9));
+    max-width: none;
     margin: 0 auto;
     padding: 0 clamp(14px, 1.8vw, 30px);
     background: transparent;
@@ -602,7 +627,7 @@ main#arena {
 
 @media (min-width: 1120px) {
   .arena-hud-card {
-    width: clamp(216px, 17.8vw, 256px);
+    width: clamp(210px, 16.5vw, 280px);
   }
 }
 
@@ -629,20 +654,12 @@ main#arena {
   border-color: rgba(216, 178, 106, 0.48);
 }
 
-.portrait-frame {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 1.5px solid rgba(216, 178, 106, 0.45);
-  background: #14060a;
-}
-
-.portrait-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.faction-token-icon {
+  width: 38px;
+  height: 38px;
   display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65));
 }
 
 .faction-meta {
@@ -668,9 +685,10 @@ main#arena {
 }
 
 .faction-count {
-  font-family: var(--display);
-  font-size: 1.25rem;
+  font-family: var(--serif);
+  font-size: 1.28rem;
   font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--gold);
   padding-left: 4px;
 }
@@ -687,10 +705,12 @@ main#arena {
 }
 
 .turn-no {
-  font-family: var(--display);
-  font-size: 0.74rem;
+  font-family: var(--serif);
+  font-size: 0.78rem;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--gold);
 }
 
@@ -747,32 +767,63 @@ main#arena {
 }
 
 /* ===========================
-   ARENA SEAM + CREST
+   ARENA SEAM + TORN FOOTER EDGE + CREST
    =========================== */
 
 .arena-seam {
   position: relative;
   z-index: 20;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(185, 50, 60, 0.45) 20%,
-    rgba(216, 178, 106, 0.55) 50%,
-    rgba(185, 50, 60, 0.45) 80%,
-    transparent 100%
-  );
+  height: 0;
 }
 
-.seam-crest {
+.footer-torn-edge {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 56px;
-  height: 56px;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 18px;
+  color: #17060c;
   pointer-events: none;
+  z-index: 18;
+  filter: drop-shadow(0 -4px 10px rgba(0, 0, 0, 0.65));
+}
+
+.rules-crest {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+}
+
+.board-frame:fullscreen,
+.board-frame.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #0d0508;
+}
+
+.board-frame:fullscreen .scene,
+.board-frame.expanded .scene {
+  height: 100dvh;
+  min-height: 100dvh;
+}
+
+.board-frame:fullscreen .world,
+.board-frame.expanded .world {
+  height: min(100dvh, calc(100vw * 9 / 16));
+  width: auto;
+  max-width: 100%;
+}
+
+.board-frame:fullscreen .arena-hud-dock,
+.board-frame.expanded .arena-hud-dock {
+  width: min(100%, calc(100dvh * 16 / 9));
+}
+
+.board-frame:fullscreen .arena-seam,
+.board-frame.expanded .arena-seam {
+  display: none;
 }
 
 /* ===========================
@@ -1217,11 +1268,10 @@ dialog.dialog::backdrop {
 }
 
 .choice-portrait {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1px solid rgba(216, 178, 106, 0.45);
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
 }
 
 .chosen-check {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowUp } from '@phosphor-icons/react';
-import { LogoBrand } from './VikingChrome.jsx';
+import { ForgedCrest, LogoBrand } from './VikingChrome.jsx';
 
 function MiniBoard({ cells, arrows = [] }) {
   return (
@@ -38,7 +38,7 @@ function MiniBoard({ cells, arrows = [] }) {
             )}
             {kind === 'target' && <circle cx={x + 10} cy={y + 10} r="3" fill="#e5b869" opacity="0.85" />}
             {kind === 'raider' && (
-              <circle cx={x + 10} cy={y + 10} r="6.8" fill="#a62c34" stroke="#f0d9b5" strokeWidth="1.2" />
+              <circle cx={x + 10} cy={y + 10} r="6.8" fill="#5c1b25" stroke="#dfd1b6" strokeWidth="1.2" />
             )}
             {kind === 'guard' && (
               <circle cx={x + 10} cy={y + 10} r="6.8" fill="#efe4ce" stroke="#705844" strokeWidth="1.4" />
@@ -125,6 +125,7 @@ export function Footer() {
     <footer id="rules">
       <div className="footer-content shell">
         <div className="rules-header">
+          <ForgedCrest className="rules-crest" />
           <h2 id="rules-title">Правила Хнефатафла</h2>
           <p className="rules-subtitle">Копенгагенские правила · 11×11</p>
         </div>
@@ -144,7 +145,7 @@ export function Footer() {
 
       <div className="footer-tail shell">
         <LogoBrand small />
-        <span className="shortcuts-note">Esc · Z · H</span>
+        <span className="shortcuts-note">Esc · Z · H · F</span>
         <a href="#top" className="back-to-top">
           Наверх <ArrowUp size={15} aria-hidden="true" />
         </a>

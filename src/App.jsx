@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowCounterClockwise,
+  CornersIn,
+  CornersOut,
   Lightbulb,
   List,
   SpeakerHigh,
@@ -30,7 +32,6 @@ import {
   freshSession,
   getCellRectPct,
   importSagaString,
-  lastOpponentMove,
   readSession,
   stepUndo,
   storeSession,
@@ -78,8 +79,6 @@ function usePreload() {
       'token-raider.webp',
       'token-guard.webp',
       'token-king.webp',
-      'portrait-raider.webp',
-      'portrait-guard.webp',
       'logo-crest.webp',
       'swords-clash.webp',
     ];
@@ -132,9 +131,11 @@ function FactionCard({ side, session, board, motion }) {
 
   return (
     <div className={'faction-card ' + (isRaider ? 'raid' : 'guard') + (isTurn ? ' active-turn' : '')}>
-      <span className="portrait-frame">
-        <img src={asset(isRaider ? 'portrait-raider.webp' : 'portrait-guard.webp')} alt="" />
-      </span>
+      <img
+        className="faction-token-icon"
+        src={asset(isRaider ? 'token-raider.webp' : 'token-guard.webp')}
+        alt=""
+      />
       <div className="faction-meta">
         <small>{roleLabel}</small>
         <b>{isRaider ? 'Нападающие' : 'Защитники'}</b>
@@ -165,10 +166,12 @@ export function App() {
   const [hint, setHint] = useState(null);
   const [hintLoading, setHintLoading] = useState(false);
   const [finaleDismissed, setFinaleDismissed] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  const boardFrameRef = useRef(null);
 
   const { mode, human, level, prefs, ply } = session;
   const state = activeState(session);
-  const lastOpp = lastOpponentMove(session);
   const currentTheme = BOARD_THEME;
 
   const track = useSoundtrack(prefs);
@@ -445,6 +448,43 @@ export function App() {
     setSession((prev) => freshSession(side, difficulty, prev.prefs, gameMode));
   }
 
+  const toggleFullscreen = useCallback(async () => {
+    const node = boardFrameRef.current;
+    if (!node) return;
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => {});
+      setExpanded(false);
+    } else if (expanded) {
+      setExpanded(false);
+    } else if (node.requestFullscreen) {
+      try {
+        await node.requestFullscreen();
+        setExpanded(true);
+      } catch {
+        setExpanded(true);
+      }
+    } else {
+      setExpanded(true);
+    }
+  }, [expanded]);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      setExpanded(document.fullscreenElement === boardFrameRef.current);
+    };
+    const onFsEsc = (e) => {
+      if (e.key === 'Escape' && expanded && !document.fullscreenElement) {
+        setExpanded(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('keydown', onFsEsc);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('keydown', onFsEsc);
+    };
+  }, [expanded]);
+
   useEffect(() => {
     const onKey = (e) => {
       if (modal || e.target?.closest?.('input, textarea, dialog')) return;
@@ -453,11 +493,13 @@ export function App() {
         if (canUndoSession(session)) handleUndo();
       } else if (k === 'h' || k === 'р') {
         requestHint();
+      } else if (k === 'f' || k === 'а') {
+        toggleFullscreen();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [modal, session, handleUndo, requestHint]);
+  }, [modal, session, handleUndo, requestHint, toggleFullscreen]);
 
   const result = busy ? null : state.result;
   const turnSideName = state.turn === RAIDER ? 'Нападающие' : 'Защитники';
@@ -488,11 +530,7 @@ export function App() {
           ? options.length
             ? `Доступно ходов: ${options.length}`
             : 'У этой фишки нет свободного пути.'
-          : lastOpp
-            ? `Последний ход: ${lastOpp.notation}`
-            : state.turn === RAIDER
-              ? 'Нападающие начинают осаду.'
-              : 'Выберите защитника или короля.');
+          : '');
 
   const hudLeft = (
     <div className="arena-hud-card hud-factions" aria-label="Стороны партии">
@@ -507,7 +545,7 @@ export function App() {
         <span className="turn-no">Ход {String(ply + (result ? 0 : 1)).padStart(2, '0')}</span>
         <h1 id="game-title">{headline}</h1>
       </div>
-      <p className="status-detail">{statusDetail}</p>
+      {statusDetail && <p className="status-detail">{statusDetail}</p>}
       <div className="hud-actions">
         <button
           type="button"
@@ -528,6 +566,15 @@ export function App() {
         >
           <Lightbulb size={15} weight="duotone" aria-hidden="true" />
           <span>{hintLoading ? 'Поиск…' : 'Подсказать ход'}</span>
+        </button>
+        <button
+          type="button"
+          className="hud-link"
+          onClick={toggleFullscreen}
+          title={expanded ? 'Свернуть (Esc)' : 'Во весь экран (F)'}
+        >
+          {expanded ? <CornersIn size={15} aria-hidden="true" /> : <CornersOut size={15} aria-hidden="true" />}
+          <span>{expanded ? 'Свернуть' : 'Во весь экран'}</span>
         </button>
         {result && finaleDismissed && (
           <button
@@ -590,6 +637,17 @@ export function App() {
           <div className="mast-actions">
             <button
               type="button"
+              className="audio-icon-btn"
+              aria-label={expanded ? 'Свернуть' : 'Во весь экран'}
+              aria-pressed={expanded}
+              title={expanded ? 'Свернуть (Esc)' : 'Во весь экран (F)'}
+              onClick={toggleFullscreen}
+            >
+              {expanded ? <CornersIn size={19} aria-hidden="true" /> : <CornersOut size={19} aria-hidden="true" />}
+            </button>
+
+            <button
+              type="button"
               data-audio-control
               className="audio-icon-btn"
               aria-label={audioActive ? 'Выключить звук' : 'Включить звук'}
@@ -637,6 +695,8 @@ export function App() {
 
       <main id="arena">
         <Board
+          frameRef={boardFrameRef}
+          expanded={expanded}
           state={state}
           activeTurn={state.turn}
           canInteract={canInteract}

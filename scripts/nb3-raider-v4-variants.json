@@ -1,0 +1,50 @@
+[
+  {
+    "name": "raider_v4_axes",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_v4_axes",
+    "prompt": "Top-down orthographic 2D hand-drawn board-game wooden disc token, flat front-facing circle centered on a pure solid #FFFFFF white background with zero drop shadow. Match the exact thick comic black ink outlines, expressive hand-drawn wood grain lines, double concentric carved bevel rim, and cel-shaded illustrated tabletop style of the two reference tokens. Disc material: dark charred slate-ebony wood (#2c3138 to #3c424a) with natural dark grain lines — NO bright red paint. Center emblem: two bold crossed Viking bearded battle-axes with brushed forged-iron blades (#9eaab3) and dark walnut-bronze handles (#6e5034), bold black ink outlines and restrained cel-shading matching the shield token's exact line weight and detail level."
+  },
+  {
+    "name": "raider_v4_raven",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_v4_raven",
+    "prompt": "Top-down orthographic 2D hand-drawn board-game wooden disc token, flat front-facing circle centered on a pure solid #FFFFFF white background with zero drop shadow. Match the exact thick comic black ink outlines, expressive hand-drawn wood grain lines, double concentric carved bevel rim, and cel-shaded illustrated tabletop style of the two reference tokens. Disc material: dark smoked charcoal-ironwood (#2a2d33 to #3a3f47) with natural dark grain lines — NO bright red paint. Center emblem: a bold heraldic Viking raven head in profile with cel-shaded aged bone-ivory (#d8cdb8) and iron-slate (#545d66) accents plus one tiny muted rust-amber eye glint (#b35c37), thick black ink outlines matching the shield token's exact line weight and detail level."
+  },
+  {
+    "name": "raider_v4_helm",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_v4_helm",
+    "prompt": "Top-down orthographic 2D hand-drawn board-game wooden disc token, flat front-facing circle centered on a pure solid #FFFFFF white background with zero drop shadow. Match the exact thick comic black ink outlines, expressive hand-drawn wood grain lines, double concentric carved bevel rim, and cel-shaded illustrated tabletop style of the two reference tokens. Disc material: dark charred bog-oak slate wood (#2b3036 to #3b4148) with natural dark grain lines — NO bright red paint. Center emblem: an iconic front-facing Viking Gjermundbu spectacle helmet in cool brushed pewter-iron (#95a2ac) with muted antique-bronze brow trim (#b58b4c) and dark eye-shadow slits, thick black comic ink outlines matching the shield and crown reference tokens."
+  },
+  {
+    "name": "raider_v4_spear",
+    "aspect": "1:1",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_v4_spear",
+    "prompt": "Top-down orthographic 2D hand-drawn board-game wooden disc token, flat front-facing circle centered on a pure solid #FFFFFF white background with zero drop shadow. Match the exact thick comic black ink outlines, expressive hand-drawn wood grain lines, double concentric carved bevel rim, and cel-shaded illustrated tabletop style of the two reference tokens. Disc material: deep blackened charcoal-walnut wood (#2a2526 to #3a3334) with natural dark grain lines — NO bright red paint. Center emblem: two bold crossed Viking spearheads behind a small iron shield boss in cool steel-grey (#9ca8b0) and muted oxidized bronze (#a86c44), thick black comic ink outlines matching the shield and crown reference tokens."
+  }
+]
