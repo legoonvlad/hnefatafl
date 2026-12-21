@@ -39,7 +39,7 @@ export default defineConfig({
   },
   server: {
     host: "0.0.0.0",
-    allowedHosts: ["terminal.local"],
+    allowedHosts: ["terminal.local", ".ngrok-free.app", ".ngrok-free.dev", ".ngrok.app"],
     warmup: {
       clientFiles: ["./src/main.jsx"],
     },
