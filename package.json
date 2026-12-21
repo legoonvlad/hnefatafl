@@ -1,6 +1,6 @@
 {
-  "name": "hnefatafl-sanctuary-v7",
-  "version": "7.0.0",
+  "name": "hnefatafl-sanctuary-v8",
+  "version": "8.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -25,3 +25,4 @@
     "vite": "6.4.2"
   }
 }
+

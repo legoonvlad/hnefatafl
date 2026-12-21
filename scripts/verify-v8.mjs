@@ -6,11 +6,11 @@ const { chromium } = await import(
   pathToFileURL("D:/AI Agents/Codex/integrations/flow-mcp/node_modules/playwright-core/index.mjs").href
 );
 
-const OUT = "d:/AI Agents/Codex/Hnefatafl/v7/output";
+const OUT = "d:/AI Agents/Codex/Hnefatafl/v8/output";
 mkdirSync(OUT, { recursive: true });
 
-const URL_PREVIEW = "http://localhost:4178/";
-const URL_STANDALONE = "file:///d:/AI%20Agents/Codex/Hnefatafl/%D0%98%D0%B3%D1%80%D0%B0%D1%82%D1%8C-v7.html";
+const URL_PREVIEW = "http://localhost:4179/";
+const URL_STANDALONE = "file:///d:/AI%20Agents/Codex/Hnefatafl/%D0%98%D0%B3%D1%80%D0%B0%D1%82%D1%8C-v8.html";
 
 function buildPreVictoryHash() {
   const winBoard = new Uint8Array(121);
@@ -236,27 +236,27 @@ try {
   // 2. Mobile Portrait FinaleOverlay (390x700 Telegram WebView)
   const mpCtx = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true });
   const mp = await mpCtx.newPage();
-  await assertFinaleFits(mp, "Mobile Portrait 390x700 FinaleOverlay", `${OUT}/verify-mobile-portrait-finale-v7.png`);
+  await assertFinaleFits(mp, "Mobile Portrait 390x700 FinaleOverlay", `${OUT}/verify-mobile-portrait-finale-v8.png`);
   await mpCtx.close();
 
   // 3. Narrow Android Portrait FinaleOverlay (360x680)
   const narrowCtx = await browser.newContext({ viewport: { width: 360, height: 680 }, hasTouch: true, isMobile: true });
   const narrow = await narrowCtx.newPage();
-  await assertFinaleFits(narrow, "Mobile Narrow 360x680 FinaleOverlay", `${OUT}/verify-mobile-narrow-finale-v7.png`);
+  await assertFinaleFits(narrow, "Mobile Narrow 360x680 FinaleOverlay", `${OUT}/verify-mobile-narrow-finale-v8.png`);
   await narrowCtx.close();
 
   // 4. Mobile Landscape FinaleOverlay (844x390 & 740x360)
   const mlCtx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
   const ml = await mlCtx.newPage();
-  await assertFinaleFits(ml, "Mobile Landscape 844x390 FinaleOverlay", `${OUT}/verify-mobile-landscape-finale-v7.png`);
+  await assertFinaleFits(ml, "Mobile Landscape 844x390 FinaleOverlay", `${OUT}/verify-mobile-landscape-finale-v8.png`);
   await mlCtx.close();
 
   const mlSmallCtx = await browser.newContext({ viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true });
   const mlSmall = await mlSmallCtx.newPage();
-  await assertFinaleFits(mlSmall, "Mobile Landscape 740x360 FinaleOverlay", `${OUT}/verify-mobile-landscape-740-finale-v7.png`);
+  await assertFinaleFits(mlSmall, "Mobile Landscape 740x360 FinaleOverlay", `${OUT}/verify-mobile-landscape-740-finale-v8.png`);
   await mlSmallCtx.close();
 
-  // 5. Standalone Играть-v7.html smoke check (Desktop 1920x940 + Mobile 390x700)
+  // 5. Standalone Играть-v8.html smoke check (Desktop 1920x940 + Mobile 390x700)
   const stCtx = await browser.newContext({ viewport: { width: 1920, height: 940 } });
   const st = await stCtx.newPage();
   const stErrors = [];
@@ -295,7 +295,8 @@ try {
   }
   await stCtx.close();
 
-  console.log("ALL V7 VERIFICATIONS PASSED!");
+  console.log("ALL V8 VERIFICATIONS PASSED!");
 } finally {
   await browser.close();
 }
+

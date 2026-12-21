@@ -45,7 +45,6 @@ import {
   playFanfare,
   playGlideTick,
   playHintChime,
-  playPickup,
   playSettle,
   unlockEffects,
   useAmbientSound,
@@ -392,9 +391,6 @@ export function App() {
           setSelected(i);
           setFeedback('');
           return;
-        }
-        if (selected !== i && soundPrefsRef.current.sound) {
-          playPickup(state.board[i], soundPrefsRef.current.sfxVolume);
         }
         setSelected(selected === i ? null : i);
         setFeedback('');
@@ -910,11 +906,8 @@ export function App() {
           vfxRef={vfxRef}
           onSquare={selectSquare}
           onCommitMove={(m, offset) => commitMove(state, m, offset)}
-          onPickup={(piece) => {
-            if (prefs.sound) {
-              unlockEffects();
-              playPickup(piece, prefs.sfxVolume);
-            }
+          onPickup={() => {
+            if (prefs.sound) unlockEffects();
           }}
           onGlideCell={() => {
             if (prefs.sound) playGlideTick(prefs.sfxVolume);
