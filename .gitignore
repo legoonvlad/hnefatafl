@@ -1,0 +1,29 @@
+# зависимости и сборка
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+.cache/
+.wrangler/
+__pycache__/
+*.pyc
+
+# секреты
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# система и инструменты
+.DS_Store
+Thumbs.db
+*.log
+.vercel/
+.netlify/
+
+# тяжёлые исходники
+*.psd
+*.ai
+*.sketch
