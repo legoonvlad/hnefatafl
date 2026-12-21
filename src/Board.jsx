@@ -59,6 +59,8 @@ export function Board({
   hudLeft,
   hudRight,
   hudHidden = false,
+  mobileTop = null,
+  mobileBottom = null,
   startOverlay = null,
   finaleOverlay,
   children,
@@ -131,6 +133,7 @@ export function Board({
       className={'board-frame' + (expanded ? ' expanded' : '')}
       aria-label={pt.boardAria}
     >
+      {mobileTop}
       <div className="scene">
         <div className="arena-ambient-bg" aria-hidden="true" />
         <div className="world">
@@ -267,6 +270,8 @@ export function Board({
         </div>
         {finaleOverlay}
       </div>
+
+      {mobileBottom}
 
       {(hudLeft || hudRight) && (
         <div

@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distClient = path.join(root, 'dist', 'client');
 const distServer = path.join(root, 'dist', 'server');
 const distHosting = path.join(root, 'dist', '.openai', 'hosting.json');
-const standalonePath = path.resolve(root, '..', 'Играть-v6.html');
+const standalonePath = path.resolve(root, '..', 'Играть-v7.html');
 
 test('dist build artifacts exist for client, server and hosting', () => {
   assert.equal(fs.existsSync(path.join(distClient, 'index.html')), true);
@@ -26,7 +26,7 @@ test('dist build artifacts exist for client, server and hosting', () => {
   }
 });
 
-test('standalone Играть-v6.html embeds all core Nano Banana 3 assets and inline bundle', () => {
+test('standalone Играть-v7.html embeds all core Nano Banana 3 assets and inline bundle', () => {
   assert.equal(fs.existsSync(standalonePath), true);
   const html = fs.readFileSync(standalonePath, 'utf8');
   assert.ok(html.includes('window.__HNEFATAFL_OFFLINE__'));

@@ -194,6 +194,7 @@ export function useSoundtrack(prefs) {
 
 // Multi-layered procedural WebAudio synthesizer + CC0 sword-clash pool
 let ctx;
+let sfxBus = null;
 let noiseBuffer;
 let lastTickAt = 0;
 
@@ -228,6 +229,16 @@ function ensureCtx() {
     if (!AudioCtx) return null;
     ctx ??= Howler.ctx || new AudioCtx();
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (!sfxBus && ctx) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.setValueAtTime(-6, ctx.currentTime);
+      comp.knee.setValueAtTime(8, ctx.currentTime);
+      comp.ratio.setValueAtTime(3.5, ctx.currentTime);
+      comp.attack.setValueAtTime(0.002, ctx.currentTime);
+      comp.release.setValueAtTime(0.09, ctx.currentTime);
+      comp.connect(ctx.destination);
+      sfxBus = comp;
+    }
     if (!noiseBuffer && ctx) {
       const len = Math.floor(ctx.sampleRate * 0.4);
       noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -256,25 +267,56 @@ function sfxGain(sfxVolume = 65) {
   return Math.max(0, Math.min(1, sfxVolume / 100));
 }
 
-export function playPickup(piece, sfxVolume = 65) {
+function withSfxBus(sfxVolume, fn) {
   const c = ensureCtx();
   const vol = sfxGain(sfxVolume);
-  if (!c || c.state !== 'running' || vol <= 0) return;
+  if (!c || vol <= 0) return;
+  const out = sfxBus || c.destination;
+  if (c.state === 'suspended') {
+    c.resume().then(() => fn(c, out, vol)).catch(() => {});
+  } else {
+    fn(c, out, vol);
+  }
+}
 
-  const t = c.currentTime;
-  const osc = c.createOscillator();
-  const gain = c.createGain();
-  const pitch = piece === KING ? 310 : 370 + (Math.random() - 0.5) * 24;
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(pitch, t);
-  osc.frequency.exponentialRampToValueAtTime(175, t + 0.045);
+export function playPickup(piece, sfxVolume = 65) {
+  withSfxBus(sfxVolume, (c, out, vol) => {
+    const t = c.currentTime;
+    const detune = 1 + (Math.random() - 0.5) * 0.05;
 
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.085 * vol, t + 0.004);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
-  osc.connect(gain).connect(c.destination);
-  osc.start(t);
-  osc.stop(t + 0.06);
+    // Tactile upward carved-wood lift
+    const osc = c.createOscillator();
+    const lp = c.createBiquadFilter();
+    const gain = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime((piece === KING ? 330 : 390) * detune, t);
+    osc.frequency.exponentialRampToValueAtTime((piece === KING ? 470 : 540) * detune, t + 0.04);
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1550, t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.24 * vol, t + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    osc.connect(lp).connect(gain).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.058);
+
+    // Subtle finger-on-wood grain brush
+    if (noiseBuffer) {
+      const src = c.createBufferSource();
+      src.buffer = noiseBuffer;
+      const bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1150 * detune, t);
+      bp.Q.setValueAtTime(1.6, t);
+      const ng = c.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(0.55 * vol, t + 0.002);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
+      src.connect(bp).connect(ng).connect(out);
+      src.start(t);
+      src.stop(t + 0.034);
+    }
+  });
 }
 
 export function playGlideTick(sfxVolume = 65) {
@@ -282,80 +324,110 @@ export function playGlideTick(sfxVolume = 65) {
   if (now - lastTickAt < 58) return;
   lastTickAt = now;
 
-  const c = ensureCtx();
-  const vol = sfxGain(sfxVolume);
-  if (!c || c.state !== 'running' || vol <= 0 || !noiseBuffer) return;
+  withSfxBus(sfxVolume, (c, out, vol) => {
+    if (!noiseBuffer) return;
+    const t = c.currentTime;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = c.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1280 + (Math.random() - 0.5) * 180, t);
+    filter.Q.setValueAtTime(2.0, t);
 
-  const t = c.currentTime;
-  const src = c.createBufferSource();
-  src.buffer = noiseBuffer;
-  const filter = c.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.setValueAtTime(1650 + (Math.random() - 0.5) * 200, t);
-  filter.Q.setValueAtTime(4.5, t);
-
-  const gain = c.createGain();
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.04 * vol, t + 0.003);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
-  src.connect(filter).connect(gain).connect(c.destination);
-  src.start(t);
-  src.stop(t + 0.028);
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.42 * vol, t + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.026);
+    src.connect(filter).connect(gain).connect(out);
+    src.start(t);
+    src.stop(t + 0.032);
+  });
 }
 
 export function playSettle(piece, sfxVolume = 65) {
-  const c = ensureCtx();
-  const vol = sfxGain(sfxVolume);
-  if (!c || c.state !== 'running' || vol <= 0) return;
+  withSfxBus(sfxVolume, (c, out, vol) => {
+    const t = c.currentTime;
+    const detune = 1 + (Math.random() - 0.5) * 0.06;
 
-  const t = c.currentTime;
-  const detune = 1 + (Math.random() - 0.5) * 0.06;
+    // 1. Controlled warm sub-bass foundation (<115 Hz) - stays balanced on subwoofers
+    const sub = c.createOscillator();
+    const subGain = c.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime((piece === KING ? 92 : 108) * detune, t);
+    sub.frequency.exponentialRampToValueAtTime(piece === KING ? 40 : 46, t + 0.115);
+    subGain.gain.setValueAtTime(0.0001, t);
+    subGain.gain.linearRampToValueAtTime(0.21 * vol, t + 0.008);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    sub.connect(subGain).connect(out);
+    sub.start(t);
+    sub.stop(t + 0.155);
 
-  // Warm, velvety sub-bass stone/wood thump (non-fatiguing)
-  const body = c.createOscillator();
-  const bodyGain = c.createGain();
-  body.type = 'sine';
-  body.frequency.setValueAtTime((piece === KING ? 92 : 108) * detune, t);
-  body.frequency.exponentialRampToValueAtTime(piece === KING ? 38 : 44, t + 0.115);
-  bodyGain.gain.setValueAtTime(0.0001, t);
-  bodyGain.gain.linearRampToValueAtTime(0.22 * vol, t + 0.008);
-  bodyGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.145);
-  body.connect(bodyGain).connect(c.destination);
-  body.start(t);
-  body.stop(t + 0.16);
+    // 2. Upper-bass & low-mid carved wood body (170-950 Hz) - warm weight on phones & laptops
+    const body = c.createOscillator();
+    const bodyLp = c.createBiquadFilter();
+    const bodyGain = c.createGain();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime((piece === KING ? 245 : 290) * detune, t);
+    body.frequency.exponentialRampToValueAtTime((piece === KING ? 132 : 156) * detune, t + 0.085);
+    bodyLp.type = 'lowpass';
+    bodyLp.frequency.setValueAtTime(1150, t);
+    bodyLp.Q.setValueAtTime(0.85, t);
+    bodyGain.gain.setValueAtTime(0.0001, t);
+    bodyGain.gain.linearRampToValueAtTime(0.46 * vol, t + 0.003);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.105);
+    body.connect(bodyLp).connect(bodyGain).connect(out);
+    body.start(t);
+    body.stop(t + 0.115);
 
-  // Soft low-pass wooden contact thud (no harsh high-mid click)
-  if (noiseBuffer) {
-    const src = c.createBufferSource();
-    src.buffer = noiseBuffer;
-    const lp = c.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(340 * detune, t);
-    lp.Q.setValueAtTime(0.8, t);
-    const ng = c.createGain();
-    ng.gain.setValueAtTime(0.0001, t);
-    ng.gain.linearRampToValueAtTime(0.11 * vol, t + 0.005);
-    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
-    src.connect(lp).connect(ng).connect(c.destination);
-    src.start(t);
-    src.stop(t + 0.075);
-  }
+    // 3. Tactile carved wood-on-slate knock transient (450-1850 Hz)
+    const knock = c.createOscillator();
+    const knockLp = c.createBiquadFilter();
+    const knockGain = c.createGain();
+    knock.type = 'triangle';
+    knock.frequency.setValueAtTime((piece === KING ? 580 : 690) * detune, t);
+    knock.frequency.exponentialRampToValueAtTime((piece === KING ? 250 : 300) * detune, t + 0.03);
+    knockLp.type = 'lowpass';
+    knockLp.frequency.setValueAtTime(1750, t);
+    knockGain.gain.setValueAtTime(0.0001, t);
+    knockGain.gain.linearRampToValueAtTime(0.30 * vol, t + 0.002);
+    knockGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.038);
+    knock.connect(knockLp).connect(knockGain).connect(out);
+    knock.start(t);
+    knock.stop(t + 0.045);
 
-  // Whisper-soft warm low-mid fifth for the King
-  if (piece === KING) {
-    for (const freq of [146.83, 220]) {
-      const bell = c.createOscillator();
-      const bg = c.createGain();
-      bell.type = 'sine';
-      bell.frequency.setValueAtTime(freq, t);
-      bg.gain.setValueAtTime(0.0001, t);
-      bg.gain.linearRampToValueAtTime(0.022 * vol, t + 0.015);
-      bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.23);
-      bell.connect(bg).connect(c.destination);
-      bell.start(t);
-      bell.stop(t + 0.25);
+    // 4. Broadband wood/stone contact thud (bandpass 550-1700 Hz)
+    if (noiseBuffer) {
+      const src = c.createBufferSource();
+      src.buffer = noiseBuffer;
+      const bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime((piece === KING ? 860 : 1020) * detune, t);
+      bp.Q.setValueAtTime(1.1, t);
+      const ng = c.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(1.35 * vol, t + 0.002);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.052);
+      src.connect(bp).connect(ng).connect(out);
+      src.start(t);
+      src.stop(t + 0.06);
     }
-  }
+
+    // 5. King subtle royal wood/bronze fifth (audible on both phone & desktop)
+    if (piece === KING) {
+      for (const freq of [220, 329.63]) {
+        const bell = c.createOscillator();
+        const bg = c.createGain();
+        bell.type = 'sine';
+        bell.frequency.setValueAtTime(freq, t);
+        bg.gain.setValueAtTime(0.0001, t);
+        bg.gain.linearRampToValueAtTime(0.055 * vol, t + 0.012);
+        bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.21);
+        bell.connect(bg).connect(out);
+        bell.start(t);
+        bell.stop(t + 0.23);
+      }
+    }
+  });
 }
 
 export function playCapture(count = 1, sfxVolume = 65) {
@@ -385,22 +457,21 @@ export function playCapture(count = 1, sfxVolume = 65) {
 }
 
 export function playHintChime(sfxVolume = 65) {
-  const c = ensureCtx();
-  const vol = sfxGain(sfxVolume);
-  if (!c || c.state !== 'running' || vol <= 0) return;
-  const notes = [293.66, 440, 587.33]; // D4, A4, D5
-  notes.forEach((freq, i) => {
-    const t = c.currentTime + i * 0.065;
-    const osc = c.createOscillator();
-    const g = c.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.055 * vol, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
-    osc.connect(g).connect(c.destination);
-    osc.start(t);
-    osc.stop(t + 0.36);
+  withSfxBus(sfxVolume, (c, out, vol) => {
+    const notes = [293.66, 440, 587.33]; // D4, A4, D5
+    notes.forEach((freq, i) => {
+      const t = c.currentTime + i * 0.065;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.055 * vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      osc.connect(g).connect(out);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
   });
 }
 

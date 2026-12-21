@@ -58,8 +58,8 @@ export function getCellRectPct(theme, sq) {
   };
 }
 
-const KEY_V4 = 'hnefatafl.sanctuary.v4';
-const KEY_LEGACY = ['hnefatafl.sanctuary.v3', 'hnefatafl.sanctuary.v2', 'hnefatafl.sanctuary.v1'];
+const KEY_V7 = 'hnefatafl.sanctuary.v7';
+const KEY_LEGACY = ['hnefatafl.sanctuary.v4', 'hnefatafl.sanctuary.v3', 'hnefatafl.sanctuary.v2', 'hnefatafl.sanctuary.v1'];
 const MAX_UNDO = 4;
 
 export const defaults = {
@@ -67,7 +67,7 @@ export const defaults = {
   sound: true,
   hints: true,
   threatRadar: false,
-  volume: 20,
+  volume: 50,
   sfxVolume: 70,
   lang: 'ru',
 };
@@ -219,9 +219,9 @@ function sanitizePrefs(raw) {
 export function readSession(storage) {
   try {
     storage ??= window.localStorage;
-    const rawV4 = storage.getItem(KEY_V4);
-    if (rawV4) {
-      const data = JSON.parse(rawV4);
+    const rawV7 = storage.getItem(KEY_V7);
+    if (rawV7) {
+      const data = JSON.parse(rawV7);
       if (data && (data.human === RAIDER || data.human === GUARD) && LEVELS.some((l) => l.id === data.level)) {
         const mode = data.mode === 'local' ? 'local' : 'ai';
         const prefs = sanitizePrefs(data.prefs);
@@ -259,7 +259,7 @@ export function readSession(storage) {
       const data = JSON.parse(raw);
       if (data && (data.human === RAIDER || data.human === GUARD)) {
         const level = LEVELS.some((l) => l.id === data.level) ? data.level : 'medium';
-        const prefs = sanitizePrefs(data.prefs);
+        const prefs = { ...sanitizePrefs(data.prefs), volume: defaults.volume };
         let session = freshSession(data.human, level, prefs, data.mode === 'local' ? 'local' : 'ai');
         if (Array.isArray(data.moves)) {
           for (const m of data.moves) {
@@ -291,7 +291,7 @@ export function storeSession(session, storage) {
       result: session.state.result ?? null,
       board: Array.from(session.state.board),
     };
-    storage.setItem(KEY_V4, JSON.stringify(payload));
+    storage.setItem(KEY_V7, JSON.stringify(payload));
     return true;
   } catch {
     return false;

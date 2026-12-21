@@ -9,6 +9,7 @@ import {
   List,
   SpeakerHigh,
   SpeakerSlash,
+  Sword,
   X,
 } from '@phosphor-icons/react';
 import { Board } from './Board.jsx';
@@ -646,6 +647,77 @@ export function App() {
     </div>
   );
 
+  const isRaiderTurn = !state.result && state.turn === RAIDER;
+  const isGuardTurn = !state.result && state.turn === GUARD;
+  const raiderOnBoard =
+    counts.raiders + (motionState?.captures?.filter((c) => sideOf(c.piece) === RAIDER).length || 0);
+  const guardOnBoard =
+    counts.guards + (motionState?.captures?.filter((c) => sideOf(c.piece) === GUARD).length || 0);
+
+  const mobileTop = (
+    <div className={'mobile-hud-top' + (hudHidden ? ' is-hidden' : '')} aria-live="polite">
+      <div className={'mob-faction is-raider' + (isRaiderTurn ? ' is-turn' : '')}>
+        <img className="mob-faction-token" src={asset('token-raider.webp')} alt={t.factions.raiders} />
+        <ShieldCounter count={raiderOnBoard} active={isRaiderTurn} side="raider" lang={lang} />
+      </div>
+      <div className="mob-turn-center">
+        <span className="mob-turn-no">{t.status.turnNo(ply + (result ? 0 : 1))}</span>
+        <strong className="mob-turn-headline">{headline}</strong>
+        {statusDetail && <span className="mob-turn-sub">{statusDetail}</span>}
+      </div>
+      <div className={'mob-faction is-guard' + (isGuardTurn ? ' is-turn' : '')}>
+        <ShieldCounter count={guardOnBoard} active={isGuardTurn} side="guard" lang={lang} />
+        <img className="mob-faction-token" src={asset('token-guard.webp')} alt={t.factions.guards} />
+      </div>
+    </div>
+  );
+
+  const mobileBottom = (
+    <div className={'mobile-hud-bottom' + (hudHidden ? ' is-hidden' : '')}>
+      <div className="mob-action-row" role="group" aria-label={t.actions.turnActionsAria}>
+        <button
+          type="button"
+          className="mob-action-btn"
+          disabled={!canUndoSession(session)}
+          onClick={handleUndo}
+        >
+          <ArrowCounterClockwise size={15} aria-hidden="true" />
+          <span>{t.actions.undo}</span>
+        </button>
+        <button
+          type="button"
+          className="mob-action-btn"
+          disabled={!canInteract || hintLoading}
+          onClick={requestHint}
+        >
+          <Lightbulb size={15} weight="duotone" aria-hidden="true" />
+          <span>{hintLoading ? t.actions.searching : t.actions.hintShort}</span>
+        </button>
+        {result && finaleDismissed ? (
+          <button
+            type="button"
+            className="mob-action-btn is-highlight"
+            onClick={() => setFinaleDismissed(false)}
+          >
+            <span>{t.actions.resultShort}</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="mob-action-btn"
+            onClick={() => setModal('new')}
+          >
+            <Sword size={15} weight="duotone" aria-hidden="true" />
+            <span>{t.actions.newShort}</span>
+          </button>
+        )}
+      </div>
+      <a href="#rules" className="mob-rules-jump">
+        {t.nav.rules} ↓
+      </a>
+    </div>
+  );
+
   const startOverlay =
     !matchStarted && !result ? (
       <div className="start-match-overlay">
@@ -749,7 +821,7 @@ export function App() {
 
             <button
               type="button"
-              className={'audio-icon-btn' + (hudHidden ? ' is-toggled' : '')}
+              className={'audio-icon-btn mast-hide-portrait' + (hudHidden ? ' is-toggled' : '')}
               aria-label={hudHidden ? t.actions.showHud : t.actions.hideHud}
               aria-pressed={hudHidden}
               title={hudHidden ? t.actions.showHud : t.actions.hideHud}
@@ -760,7 +832,7 @@ export function App() {
 
             <button
               type="button"
-              className="audio-icon-btn"
+              className="audio-icon-btn mast-hide-portrait"
               aria-label={expanded ? t.actions.collapse : t.actions.fullscreen}
               aria-pressed={expanded}
               title={expanded ? t.actions.collapseTitle : t.actions.fullscreenTitle}
@@ -851,6 +923,8 @@ export function App() {
           hudLeft={hudLeft}
           hudRight={hudRight}
           hudHidden={hudHidden}
+          mobileTop={mobileTop}
+          mobileBottom={mobileBottom}
           startOverlay={startOverlay}
           finaleOverlay={finaleOverlay}
         />

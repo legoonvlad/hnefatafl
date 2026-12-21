@@ -34,6 +34,7 @@ function createMemoryStorage() {
 test('freshSession has zero history/moves log bloat and supports bounded undo', () => {
   const s0 = freshSession(RAIDER, 'hard', { hints: false });
   assert.equal(s0.prefs.hints, false);
+  assert.equal(s0.prefs.volume, 50);
   assert.equal('history' in s0, false);
   assert.equal('moves' in s0, false);
   assert.equal('coords' in s0.prefs, false);
@@ -60,7 +61,7 @@ test('prefs and compact v5 board persist without move logs', () => {
   s0 = applyMove(s0, m1);
   storeSession(s0, storage);
 
-  const raw = storage.getItem('hnefatafl.sanctuary.v4');
+  const raw = storage.getItem('hnefatafl.sanctuary.v7');
   assert.ok(raw && !raw.includes('"moves"'));
   const loaded = readSession(storage);
   assert.equal(loaded.prefs.volume, 55);
