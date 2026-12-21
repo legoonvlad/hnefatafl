@@ -449,44 +449,73 @@ export function chooseMove(state, level = 'medium', recent = []) {
   return res ? res.move : null;
 }
 
-export function describeMoveReason(state, move) {
+export function describeMoveReason(state, move, lang = 'ru') {
+  const en = lang === 'en';
   const next = advance(state, move);
   const piece = state.board[move.from];
-  if (next.result?.winner === GUARD) return 'Победный выход короля в угловое убежище ' + coord(move.to) + '.';
-  if (next.result?.winner === RAIDER) return 'Окружает короля и завершает осаду.';
+  if (next.result?.winner === GUARD) {
+    return en
+      ? `Winning King escape to corner refuge ${coord(move.to)}.`
+      : 'Победный выход короля в угловое убежище ' + coord(move.to) + '.';
+  }
+  if (next.result?.winner === RAIDER) {
+    return en ? 'Surrounds the King and ends the siege.' : 'Окружает короля и завершает осаду.';
+  }
   if (next.last.captures.length >= 2) {
-    return `Двойной удар: снимает сразу ${next.last.captures.length} фигуры противника.`;
+    return en
+      ? `Double strike: captures ${next.last.captures.length} enemy pieces at once.`
+      : `Двойной удар: снимает сразу ${next.last.captures.length} фигуры противника.`;
   }
   if (next.last.captures.length === 1) {
-    return `Берёт вражескую фигуру на ${coord(next.last.captures[0])} захватом («наковальня»).`;
+    return en
+      ? `Captures the enemy piece at ${coord(next.last.captures[0])} via custodian pinch.`
+      : `Берёт вражескую фигуру на ${coord(next.last.captures[0])} захватом («наковальня»).`;
   }
   if (piece === KING) {
     // Check if king now has a 1-move corner exit
     for (const line of rays[move.to]) {
       for (const sq of line) {
         if (next.board[sq]) break;
-        if (CORNERS.has(sq)) return `Открывает королю прямой путь к убежищу ${coord(sq)}.`;
+        if (CORNERS.has(sq)) {
+          return en
+            ? `Opens a direct lane for the King to refuge ${coord(sq)}.`
+            : `Открывает королю прямой путь к убежищу ${coord(sq)}.`;
+        }
       }
     }
-    return `Переводит короля на ${coord(move.to)}, ближе к свободным углам.`;
+    return en
+      ? `Moves the King to ${coord(move.to)}, closer to open corners.`
+      : `Переводит короля на ${coord(move.to)}, ближе к свободным углам.`;
   }
   if (state.turn === RAIDER) {
     const kSq = next.board.indexOf(KING);
     if (kSq >= 0) {
       const dist = Math.abs((kSq % SIZE) - (move.to % SIZE)) + Math.abs(Math.floor(kSq / SIZE) - Math.floor(move.to / SIZE));
-      if (dist === 1) return `Сжимает кольцо осады вплотную к королю (${coord(move.to)}).`;
+      if (dist === 1) {
+        return en
+          ? `Tightens the siege ring right next to the King (${coord(move.to)}).`
+          : `Сжимает кольцо осады вплотную к королю (${coord(move.to)}).`;
+      }
     }
-    if (SENTINELS.has(move.to)) return `Занимает сторожевую клетку ${coord(move.to)}, перекрывая выход к углу.`;
-    return `Перестраивает строй нападающих на ${coord(move.to)}.`;
+    if (SENTINELS.has(move.to)) {
+      return en
+        ? `Claims sentinel square ${coord(move.to)}, blocking a corner escape lane.`
+        : `Занимает сторожевую клетку ${coord(move.to)}, перекрывая выход к углу.`;
+    }
+    return en
+      ? `Repositions the raiding line to ${coord(move.to)}.`
+      : `Перестраивает строй нападающих на ${coord(move.to)}.`;
   }
-  return `Укрепляет коридор защиты и освобождает манёвр на ${coord(move.to)}.`;
+  return en
+    ? `Reinforces the defense corridor and frees a maneuver at ${coord(move.to)}.`
+    : `Укрепляет коридор защиты и освобождает манёвр на ${coord(move.to)}.`;
 }
 
-export function chooseHint(state, recent = []) {
+export function chooseHint(state, recent = [], lang = 'ru') {
   const res = searchMoves(state, 'hard', recent, 650);
   if (!res) return null;
   return {
     ...res,
-    reason: describeMoveReason(state, res.move),
+    reason: describeMoveReason(state, res.move, lang),
   };
 }

@@ -1,0 +1,11 @@
+[
+  {
+    "name": "rule_master_base",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [],
+    "outBasePath": "d:/AI Agents/Codex/Hnefatafl/v6/output/nb3-raw/rule_master_base",
+    "prompt": "Top-down flat orthographic 2D parchment game-card template on warm aged vellum (#d6c6ac). Centered in the frame is a clean, strictly square 5x5 grid of 25 weathered mossy-grey Nordic stone tiles with crisp dark-ink mortar lines and subtle hand-inked texture. One single uniform, understated dark-ink Nordic geometric border frames the outer edges of the parchment card with subtle matching corner knots. Strictly empty stone grid: NO game pieces, NO tokens, NO shields, NO ravens, NO crowns, NO arrows, NO swords, NO sparks, NO text, NO numbers, NO watermarks. Flat even lighting, high clarity, hand-inked parchment illustration style."
+  }
+]

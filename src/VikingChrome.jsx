@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { asset } from './assets.js';
+import { getStrings } from './i18n.js';
 
 /**
  * Renders the custom Raven-Knot emblem + spurred Norse blackletter HNEFATAFL wordmark
@@ -98,6 +99,115 @@ export function TornEdge({ position = 'bottom', className = '' }) {
   );
 }
 
+export function ModeEmblem({ mode = 'ai' }) {
+  if (mode === 'local') {
+    return (
+      <svg className="mode-emblem-svg" viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {/* Crossed Viking bearded axes behind a round shield */}
+        <path d="M 8 28 L 28 8 M 28 28 L 8 8" />
+        <path d="M 22 6 C 26 6, 30 9, 30 14 L 24 12 Z" fill="currentColor" fillOpacity="0.22" />
+        <path d="M 14 6 C 10 6, 6 9, 6 14 L 12 12 Z" fill="currentColor" fillOpacity="0.22" />
+        <circle cx="18" cy="18" r="8" fill="#260912" strokeWidth="1.9" />
+        <circle cx="18" cy="18" r="2.6" fill="currentColor" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="mode-emblem-svg" viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {/* Viking spangenhelm & runic crest */}
+      <path d="M 8 18 C 8 10, 12 6, 18 5 C 24 6, 28 10, 28 18 L 29 22 L 22 21 L 18 29 L 14 21 L 7 22 Z" fill="currentColor" fillOpacity="0.16" />
+      <path d="M 18 5 L 18 28 M 9 17 L 27 17" />
+      <path d="M 11 19 L 15 19 M 21 19 L 25 19" strokeWidth="2.1" />
+      <polygon points="18,9 21,13 18,17 15,13" fill="currentColor" fillOpacity="0.45" stroke="none" />
+    </svg>
+  );
+}
+
+export function RuneActionButton({
+  className = '',
+  children,
+  onClick,
+  disabled = false,
+  type = 'button',
+  ...rest
+}) {
+  const uid = useId().replace(/:/g, '');
+  const goldId = `rune-gold-${uid}`;
+  const plateId = `rune-plate-${uid}`;
+  return (
+    <motion.button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      whileTap={disabled ? undefined : { scale: 0.97 }}
+      transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+      className={`rune-cta-btn ${className}`}
+      {...rest}
+    >
+      <svg className="rune-cta-svg" viewBox="0 0 380 86" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={goldId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f8e3ae" />
+            <stop offset="50%" stopColor="#c89a4b" />
+            <stop offset="100%" stopColor="#855a24" />
+          </linearGradient>
+          <linearGradient id={plateId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#3c1220" />
+            <stop offset="50%" stopColor="#230812" />
+            <stop offset="100%" stopColor="#16040a" />
+          </linearGradient>
+        </defs>
+        {/* Subtle mandala arc lines behind lozenge */}
+        <g className="rune-cta-sigil" fill="none" stroke="rgba(216,178,106,0.28)" strokeWidth="1">
+          <circle cx="190" cy="43" r="38" />
+          <polygon points="190,4 226,43 190,82 154,43" />
+        </g>
+        {/* Outer gold rail */}
+        <polygon
+          points="26,43 56,11 324,11 354,43 324,75 56,75"
+          fill="none"
+          stroke={`url(#${goldId})`}
+          strokeWidth="1.4"
+        />
+        {/* Hover rim glow channel */}
+        <polygon
+          className="rune-cta-rim-glow"
+          points="33,43 60,15 320,15 347,43 320,71 60,71"
+          fill="none"
+          stroke="#f5c973"
+          strokeWidth="2.5"
+        />
+        {/* Heavy beveled gold inner frame + dark burgundy stone plate */}
+        <polygon
+          points="36,43 62,17 318,17 344,43 318,69 62,69"
+          fill={`url(#${plateId})`}
+          stroke={`url(#${goldId})`}
+          strokeWidth="2.4"
+        />
+        {/* Recessed stone bevel */}
+        <polygon
+          points="44,43 66,22 314,22 336,43 314,64 66,64"
+          fill="rgba(16, 4, 8, 0.64)"
+          stroke="rgba(244, 216, 155, 0.28)"
+          strokeWidth="1"
+        />
+        {/* Left & right rivet dots */}
+        <circle cx="46" cy="43" r="2.2" fill="#d8b26a" />
+        <circle cx="334" cy="43" r="2.2" fill="#d8b26a" />
+        {/* Top & bottom center 3D gold spikes */}
+        <polygon points="190,1 198,17 190,17" fill="#f8e3ae" />
+        <polygon points="190,1 182,17 190,17" fill="#9c6c2d" />
+        <polygon points="190,85 198,69 190,69" fill="#f8e3ae" />
+        <polygon points="190,85 182,69 190,69" fill="#9c6c2d" />
+        {/* Left & right spear finials */}
+        <polygon points="12,43 26,38 26,48" fill={`url(#${goldId})`} />
+        <polygon points="368,43 354,38 354,48" fill={`url(#${goldId})`} />
+      </svg>
+      <span className="rune-cta-label">{children}</span>
+    </motion.button>
+  );
+}
+
 export function ForgedButton({
   variant = 'primary',
   className = '',
@@ -126,122 +236,238 @@ export function ForgedButton({
   );
 }
 
-const FINALE_COPY = {
-  escape: {
-    title: 'Король спасён!',
-    sub: 'Конунг достиг углового убежища и вырвался из осады.',
-  },
-  edgefort: {
-    title: 'Крепость на краю!',
-    sub: 'Защитники возвели неприступную твердыню у края поля.',
-  },
-  capture: {
-    title: 'Король повержен!',
-    sub: 'Нападающие сомкнули строй и пленили конунга.',
-  },
-  encircled: {
-    title: 'Войско в кольце!',
-    sub: 'Защитники полностью отрезаны от краёв доски.',
-  },
-  blocked_guard: {
-    title: 'Победа защитников',
-    sub: 'У нападающих не осталось ни одного допустимого хода.',
-  },
-  blocked_raider: {
-    title: 'Победа нападающих',
-    sub: 'У защитников не осталось ни одного допустимого хода.',
-  },
-};
+function formatBattleTime(seconds) {
+  const safe = Math.max(0, Math.round(seconds || 0));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
 
 export function FinaleOverlay({
   result,
   humanSide,
   mode,
+  level = 'Воин',
+  lang = 'ru',
+  ply = 0,
+  durationSec = 0,
+  counts = { raiders: 24, guards: 13 },
   onNewGame,
   onSwapSides,
   onChooseMode,
   onDismiss,
 }) {
+  const [stage, setStage] = useState('hero');
+
+  useEffect(() => {
+    if (!result) return;
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setStage('summary');
+      return;
+    }
+    setStage('hero');
+    const timer = setTimeout(() => setStage('summary'), 1250);
+    return () => clearTimeout(timer);
+  }, [result]);
+
   if (!result) return null;
+  const t = getStrings(lang).finale;
   const guardWon = result.winner === 2;
+  const isDraw = result.winner === 0;
+  const isVictory = mode === 'local' ? !isDraw : result.winner === humanSide;
   const copyKey =
     result.reason === 'blocked' ? (guardWon ? 'blocked_guard' : 'blocked_raider') : result.reason;
-  const copy = FINALE_COPY[copyKey] || (guardWon ? FINALE_COPY.escape : FINALE_COPY.capture);
-  const showSwords = !guardWon && result.reason === 'capture';
-  const sideNote =
-    mode === 'ai'
-      ? result.winner === humanSide
-        ? 'Вы одержали победу'
-        : 'ИИ одержал победу'
+  const copy = t.copy[copyKey] || (guardWon ? t.copy.escape : t.copy.capture);
+  const sideNote = isDraw
+    ? t.drawSaga
+    : mode === 'ai'
+      ? isVictory
+        ? t.winSaga
+        : t.lossSaga
       : guardWon
-        ? 'Верх одержала дружина'
-        : 'Верх одержали нападающие';
+        ? t.guardPrevailed
+        : t.raiderPrevailed;
+
+  const raiderCaptures = Math.max(0, 13 - counts.guards);
+  const guardCaptures = Math.max(0, 24 - counts.raiders);
+  const capturedTotal = raiderCaptures + guardCaptures;
+  const modeLabel =
+    mode === 'ai'
+      ? isDraw
+        ? t.aiDraw(level)
+        : isVictory
+          ? t.aiDefeated(level)
+          : t.aiVictorious(level)
+      : t.localMode;
 
   return (
-    <div
-      className={`finale-overlay ${guardWon ? 'is-guard-win' : 'is-raider-win'}`}
+    <motion.div
+      className={`finale-overlay ${guardWon ? 'is-guard-win' : 'is-raider-win'} is-stage-${stage}`}
       role="dialog"
       aria-modal="false"
       aria-label={copy.title}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.28 }}
     >
-      <div className="finale-card">
-        <TornEdge position="top" className="finale-torn-top" />
-        <div className="finale-emblem-wrap">
-          <div className="finale-shockwave" aria-hidden="true" />
-          <div className="finale-aura" aria-hidden="true" />
-          <img
-            className="finale-king-token"
-            src={asset('token-king.webp')}
-            alt=""
-            aria-hidden="true"
-          />
-          {showSwords && (
-            <div className="finale-swords-frame" aria-hidden="true">
-              <div
-                className="finale-swords-strip"
-                style={{ backgroundImage: `url("${asset('swords-clash.webp')}")` }}
+      {/* Background radial hairline rays & geometric diamond wedges */}
+      <svg className="finale-rays-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g stroke="currentColor" strokeWidth="1" opacity="0.22">
+          <line x1="800" y1="450" x2="80" y2="-40" />
+          <line x1="800" y1="450" x2="1520" y2="-40" />
+          <line x1="800" y1="450" x2="40" y2="940" />
+          <line x1="800" y1="450" x2="1560" y2="940" />
+          <line x1="800" y1="450" x2="800" y2="-60" />
+          <line x1="800" y1="450" x2="800" y2="960" />
+          <line x1="800" y1="450" x2="-60" y2="450" />
+          <line x1="800" y1="450" x2="1660" y2="450" />
+        </g>
+        <g fill="rgba(0,0,0,0.34)">
+          <polygon points="800,14 816,74 800,118 784,74" />
+          <polygon points="800,886 816,826 800,782 784,826" />
+          <polygon points="18,450 96,434 148,450 96,466" />
+          <polygon points="1582,450 1504,434 1452,450 1504,466" />
+        </g>
+      </svg>
+
+      <div className={`finale-stage-grid is-${stage}`}>
+        {/* Stage 1 Hero Column -> glides smoothly left in Stage 2 */}
+        <motion.div
+          layout
+          transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+          className="finale-hero-col"
+        >
+          <div className="finale-crest-stage">
+            <div className="finale-shockwave" aria-hidden="true" />
+            <svg className="finale-octagram" viewBox="0 0 220 220" aria-hidden="true">
+              <motion.polygon
+                points="110,12 179,41 208,110 179,179 110,208 41,179 12,110 41,41"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: 0.88 }}
+                transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
               />
-            </div>
+              <motion.polygon
+                points="110,24 196,110 110,196 24,110"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeOpacity="0.65"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: 0.8 }}
+                transition={{ duration: 0.78, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              />
+              <polygon points="110,5 116,12 110,19 104,12" fill="currentColor" />
+              <polygon points="110,201 116,208 110,215 104,208" fill="currentColor" />
+            </svg>
+
+            <div className="finale-medallion-glow" aria-hidden="true" />
+            <motion.img
+              className="finale-king-token"
+              src={asset(guardWon ? 'token-king.webp' : 'token-raider.webp')}
+              alt=""
+              aria-hidden="true"
+              initial={{ scale: 0.68, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
+            />
+          </div>
+
+          <p className="finale-kicker">{sideNote}</p>
+          <h2 className="finale-title">{copy.title}</h2>
+        </motion.div>
+
+        {/* Stage 2 Summary & Actions Panel */}
+        <AnimatePresence>
+          {stage === 'summary' && (
+            <motion.aside
+              className="finale-summary-col"
+              initial={{ opacity: 0, x: 28 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 18 }}
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="finale-highlights-hero">
+                <div className="finale-highlight-stat">
+                  <strong className="finale-big-num">{ply}</strong>
+                  <span className="finale-big-label">{t.movesWord(ply)}</span>
+                </div>
+                <span className="finale-highlight-sep" aria-hidden="true" />
+                <div className="finale-highlight-stat">
+                  <strong className="finale-big-num">{capturedTotal}</strong>
+                  <span className="finale-big-label">{t.capturedTotal}</span>
+                </div>
+              </div>
+
+              <div className="finale-mode-banner">
+                <p className="finale-summary-desc">{copy.sub}</p>
+                <p className="finale-mode-tag">{modeLabel}</p>
+              </div>
+
+              <div className="finale-clash-row">
+                <div className={`finale-clash-side is-raider${!guardWon && !isDraw ? ' is-winner' : ''}`}>
+                  <img src={asset('token-raider.webp')} alt="" />
+                  <div className="finale-clash-meta">
+                    <b className="finale-clash-count">{raiderCaptures}</b>
+                    <span>{t.raiderCaptures}</span>
+                  </div>
+                </div>
+                <div className="finale-clash-center">
+                  <b className="finale-clash-time">{formatBattleTime(durationSec)}</b>
+                  <span>{t.battleTime}</span>
+                </div>
+                <div className={`finale-clash-side is-guard${guardWon ? ' is-winner' : ''}`}>
+                  <div className="finale-clash-meta is-right">
+                    <b className="finale-clash-count">{guardCaptures}</b>
+                    <span>{t.guardCaptures}</span>
+                  </div>
+                  <img src={asset('token-guard.webp')} alt="" />
+                </div>
+              </div>
+
+              <div className="finale-actions">
+                <div className="finale-actions-secondary">
+                  <ForgedButton variant="ghost" onClick={onChooseMode}>
+                    {t.chooseMode}
+                  </ForgedButton>
+                  {mode === 'ai' && (
+                    <ForgedButton variant="ghost" onClick={onSwapSides}>
+                      {t.swapSides}
+                    </ForgedButton>
+                  )}
+                </div>
+                <RuneActionButton className="wide" onClick={onNewGame}>
+                  {t.newGame}
+                </RuneActionButton>
+              </div>
+              <button type="button" className="finale-dismiss-link" onClick={onDismiss}>
+                {t.inspectBoard}
+              </button>
+            </motion.aside>
           )}
-        </div>
-        <p className="finale-kicker">{sideNote}</p>
-        <h2 className="finale-title">{copy.title}</h2>
-        <p className="finale-sub">{copy.sub}</p>
-        <div className="finale-actions">
-          <ForgedButton variant="primary" onClick={onNewGame}>
-            Новая игра
-          </ForgedButton>
-          {mode === 'ai' && (
-            <ForgedButton variant="ghost" onClick={onSwapSides}>
-              Сменить сторону
-            </ForgedButton>
-          )}
-          <ForgedButton variant="ghost" onClick={onChooseMode}>
-            Выбрать режим
-          </ForgedButton>
-        </div>
-        <button type="button" className="finale-dismiss-link" onClick={onDismiss}>
-          Посмотреть поле
-        </button>
-        <TornEdge position="bottom" className="finale-torn-bottom" />
+        </AnimatePresence>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
-export function BannerFrame({ active = false, className = '', children, ...rest }) {
+export function HudPlaque({ active = false, className = '', children, ...rest }) {
   return (
-    <div className={`banner-frame${active ? ' is-active' : ''} ${className}`} {...rest}>
-      <span className="banner-corner banner-corner-tl" aria-hidden="true" />
-      <span className="banner-corner banner-corner-br" aria-hidden="true" />
-      <div className="banner-inner">{children}</div>
+    <div className={`hud-plaque${active ? ' is-active' : ''} ${className}`} {...rest}>
+      {children}
     </div>
   );
 }
 
-export function ShieldCounter({ count, active = false, side = 'raider' }) {
+export function ShieldCounter({ count, active = false, side = 'raider', lang = 'ru' }) {
   const prevRef = useRef(count);
   const [impact, setImpact] = useState(null);
+  const t = getStrings(lang);
 
   useEffect(() => {
     const prev = prevRef.current;
@@ -254,13 +480,14 @@ export function ShieldCounter({ count, active = false, side = 'raider' }) {
     prevRef.current = count;
   }, [count]);
 
-  const rimGradId = `shield-rim-${side}`;
-  const fieldGradId = `shield-field-${side}`;
+  const uid = useId().replace(/:/g, '');
+  const rimGradId = `shield-rim-${uid}`;
+  const fieldGradId = `shield-field-${uid}`;
 
   return (
     <motion.div
       className={`shield-counter is-${side}${active ? ' is-active' : ''}`}
-      aria-label={`Фигур на поле ${count}`}
+      aria-label={t.factions.piecesOnBoard(count)}
       animate={
         impact
           ? {

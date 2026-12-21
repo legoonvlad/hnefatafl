@@ -3,6 +3,8 @@ import {
   ArrowCounterClockwise,
   CornersIn,
   CornersOut,
+  Eye,
+  EyeSlash,
   Lightbulb,
   List,
   SpeakerHigh,
@@ -12,7 +14,7 @@ import {
 import { Board } from './Board.jsx';
 import { Dialogs } from './Dialogs.jsx';
 import { Footer } from './content.jsx';
-import { BannerFrame, FinaleOverlay, LogoBrand, ShieldCounter, TornEdge } from './VikingChrome.jsx';
+import { FinaleOverlay, HudPlaque, LogoBrand, RuneActionButton, ShieldCounter, TornEdge } from './VikingChrome.jsx';
 import {
   GUARD,
   KING,
@@ -36,7 +38,7 @@ import {
   stepUndo,
   storeSession,
 } from './session.js';
-import { glideDuration, motionDuration } from './BoardMotion.jsx';
+import { IMPACT_RATIO, glideDuration, motionDuration } from './BoardMotion.jsx';
 import {
   playCapture,
   playFanfare,
@@ -49,22 +51,20 @@ import {
   useSoundtrack,
 } from './audio.js';
 import { asset } from './assets.js';
+import { getLevelMeta, getStrings } from './i18n.js';
 
-const RESULT_TEXT = {
-  escape: 'Конунг вырвался в угловое убежище.',
-  edgefort: 'Защитники возвели неприступную крепость у края поля.',
-  capture: 'Конунг окружён и взят в плен.',
-  encircled: 'Все защитники отрезаны от краёв поля.',
-  blocked: 'У противника не осталось свободных путей.',
-  repeat: 'Позиция повторилась трижды — ничья.',
-};
+function usePreload(onReady) {
+  const readyRef = useRef(onReady);
+  readyRef.current = onReady;
 
-function usePreload() {
   useEffect(() => {
     let active = true;
     let exitTimer;
     const loader = document.getElementById('voyage');
-    if (!loader) return;
+    if (!loader) {
+      readyRef.current?.();
+      return;
+    }
     function reveal() {
       if (!active || exitTimer) return;
       const minimum = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3200;
@@ -72,6 +72,7 @@ function usePreload() {
         loader.classList.add('arrived');
         loader.setAttribute('aria-hidden', 'true');
         document.getElementById('root')?.removeAttribute('inert');
+        readyRef.current?.();
       }, Math.max(0, minimum - performance.now()));
     }
     const files = [
@@ -113,20 +114,22 @@ function sqToWorldPct(sq, theme) {
   };
 }
 
-function FactionCard({ side, session, board, motion }) {
+function FactionCard({ side, session, board, motion, lang }) {
+  const t = getStrings(lang);
   const isRaider = side === RAIDER;
   const onBoard =
     board.reduce((n, p) => n + (sideOf(p) === side ? 1 : 0), 0) +
     (motion?.captures?.filter((c) => sideOf(c.piece) === side).length || 0);
 
+  const levelTitle = getLevelMeta(session.level, lang).title;
   const roleLabel =
     session.mode === 'local'
       ? isRaider
-        ? 'Игрок 1'
-        : 'Игрок 2'
+        ? t.factions.player1
+        : t.factions.player2
       : side === session.human
-        ? 'Вы'
-        : 'ИИ · ' + (LEVELS.find((l) => l.id === session.level)?.title || 'Воин');
+        ? t.factions.you
+        : t.factions.aiPrefix + levelTitle;
 
   const isTurn = !activeState(session).result && activeState(session).turn === side;
 
@@ -139,9 +142,9 @@ function FactionCard({ side, session, board, motion }) {
       />
       <div className="faction-meta">
         <small>{roleLabel}</small>
-        <b>{isRaider ? 'Нападающие' : 'Защитники'}</b>
+        <b>{isRaider ? t.factions.raiders : t.factions.guards}</b>
       </div>
-      <ShieldCounter count={onBoard} active={isTurn} side={isRaider ? 'raider' : 'guard'} />
+      <ShieldCounter count={onBoard} active={isTurn} side={isRaider ? 'raider' : 'guard'} lang={lang} />
     </div>
   );
 }
@@ -149,13 +152,20 @@ function FactionCard({ side, session, board, motion }) {
 export function App() {
   usePreload();
 
-  const [session, setSession] = useState(() => {
+  const initialBootstrap = useMemo(() => {
     if (typeof window !== 'undefined' && window.location.hash.startsWith('#saga=')) {
       const imported = importSagaString(window.location.hash);
-      if (imported) return imported;
+      if (imported) return { session: imported, started: true };
     }
-    return readSession();
-  });
+    const saved = readSession();
+    return {
+      session: freshSession(saved.human, saved.level, saved.prefs, saved.mode),
+      started: false,
+    };
+  }, []);
+
+  const [session, setSession] = useState(initialBootstrap.session);
+  const [matchStarted, setMatchStarted] = useState(initialBootstrap.started);
 
   const [selected, setSelected] = useState(null);
   const [modal, setModal] = useState(null);
@@ -166,12 +176,33 @@ export function App() {
   const [hintLoading, setHintLoading] = useState(false);
   const [finaleDismissed, setFinaleDismissed] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [hudHidden, setHudHidden] = useState(false);
+  const matchStartRef = useRef(Date.now());
+  const [matchDurationSec, setMatchDurationSec] = useState(0);
+
+  useEffect(() => {
+    const root = document.documentElement.style;
+    const toCssUrl = (file) => {
+      const src = asset(file);
+      return src.startsWith('data:') ? `url("${src}")` : `url("${new URL(src, window.location.href).href}")`;
+    };
+    root.setProperty('--plaque-card-img', toCssUrl('plaque-card.webp'));
+    root.setProperty('--plaque-btn-img', toCssUrl('plaque-btn.webp'));
+  }, []);
 
   const boardFrameRef = useRef(null);
 
   const { mode, human, level, prefs, ply } = session;
+  const lang = prefs.lang === 'en' ? 'en' : 'ru';
+  const t = getStrings(lang);
+  const levelTitle = getLevelMeta(level, lang).title;
   const state = activeState(session);
   const currentTheme = BOARD_THEME;
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+  }, [lang, t.pageTitle]);
 
   const track = useSoundtrack(prefs);
   useAmbientSound(prefs);
@@ -187,7 +218,7 @@ export function App() {
 
   const options = useMemo(() => (selected === null ? [] : targets(state.board, selected)), [selected, state]);
   const busy = !!motionState;
-  const canInteract = !state.result && !busy && (mode === 'local' || state.turn === human);
+  const canInteract = matchStarted && !state.result && !busy && (mode === 'local' || state.turn === human);
 
   useEffect(() => {
     storeSession(session);
@@ -201,6 +232,7 @@ export function App() {
           setMotionState(null);
           setSelected(null);
           setHint(null);
+          setMatchStarted(true);
           setSession(imported);
         }
       }
@@ -236,7 +268,7 @@ export function App() {
     if (!motionState) return;
     const flight = glideDuration(motionState);
     const duration = motionDuration(motionState);
-    const settleAt = motionState.releaseOffset ? 15 : Math.max(0, flight - 20);
+    const settleAt = Math.max(0, Math.round(flight * IMPACT_RATIO));
 
     const fxTimer = setTimeout(() => {
       const { sound, sfxVolume } = soundPrefsRef.current;
@@ -275,9 +307,15 @@ export function App() {
     };
   }, [motionState]);
 
-  const prevResultRef = useRef(state.result);
+  const playedResultRef = useRef(state.result);
   useEffect(() => {
-    if (state.result && !prevResultRef.current && !busy) {
+    if (!state.result) {
+      playedResultRef.current = null;
+      return;
+    }
+    if (!busy && playedResultRef.current !== state.result) {
+      playedResultRef.current = state.result;
+      setMatchDurationSec(Math.max(1, Math.round((Date.now() - matchStartRef.current) / 1000)));
       setFinaleDismissed(false);
       const outcome =
         state.result.winner === 0
@@ -296,11 +334,10 @@ export function App() {
         vfxRef.current?.triggerBurst({ xPct: 0.5, yPct: 0.5, kind: 'victory' });
       }
     }
-    prevResultRef.current = state.result;
   }, [state.result, state.last, busy, human, mode]);
 
   useEffect(() => {
-    if (mode !== 'ai' || busy || state.result || state.turn === human) return;
+    if (!matchStarted || mode !== 'ai' || busy || modal === 'new' || state.result || state.turn === human) return;
 
     let active = true;
     const reqId = ++reqIdRef.current;
@@ -342,7 +379,7 @@ export function App() {
       workerRef.current?.terminate();
       workerRef.current = null;
     };
-  }, [mode, busy, state, human, level, session, commitMove]);
+  }, [matchStarted, mode, busy, modal, state, human, level, session, commitMove]);
 
   const selectSquare = useCallback(
     (i, opts = {}) => {
@@ -368,9 +405,9 @@ export function App() {
         return;
       }
 
-      setFeedback(selected === null ? 'Выберите свою фишку.' : 'Выберите руническую клетку по прямой.');
+      setFeedback(selected === null ? t.status.selectOwn : t.status.selectLegal);
     },
-    [canInteract, state, selected, options, commitMove]
+    [canInteract, state, selected, options, commitMove, t.status.selectOwn, t.status.selectLegal]
   );
 
   const requestHint = useCallback(() => {
@@ -401,13 +438,13 @@ export function App() {
       };
       worker.onerror = () => {
         worker.terminate();
-        finishHint(chooseHint(state, recent));
+        finishHint(chooseHint(state, recent, lang));
       };
-      worker.postMessage({ id: reqId, kind: 'hint', state, recent });
+      worker.postMessage({ id: reqId, kind: 'hint', state, recent, lang });
     } catch {
-      finishHint(chooseHint(state, recent));
+      finishHint(chooseHint(state, recent, lang));
     }
-  }, [canInteract, hintLoading, session, state]);
+  }, [canInteract, hintLoading, session, state, lang]);
 
   const handleUndo = useCallback(() => {
     setMotionState(null);
@@ -445,6 +482,9 @@ export function App() {
     setHint(null);
     setFeedback('');
     setFinaleDismissed(false);
+    setMatchStarted(true);
+    matchStartRef.current = Date.now();
+    setMatchDurationSec(0);
     setSession((prev) => freshSession(side, difficulty, prev.prefs, gameMode));
   }
 
@@ -502,92 +542,139 @@ export function App() {
   }, [modal, session, handleUndo, requestHint, toggleFullscreen]);
 
   const result = busy ? null : state.result;
-  const turnSideName = state.turn === RAIDER ? 'Нападающие' : 'Защитники';
-  const headline = result
-    ? result.winner === 0
-      ? 'Ничья'
-      : mode === 'local'
-        ? result.winner === RAIDER
-          ? 'Победа нападающих'
-          : 'Победа защитников'
-        : result.winner === human
-          ? 'Славная победа'
-          : 'Победа ИИ'
-    : busy
-      ? 'Движение фишки'
-      : mode === 'local'
-        ? `Ход: ${turnSideName}`
-        : state.turn === human
-          ? 'Ваш ход'
-          : `${LEVELS.find((l) => l.id === level)?.title || 'ИИ'} мыслит…`;
+  const turnSideName = state.turn === RAIDER ? t.factions.raiders : t.factions.guards;
+  const headline = !matchStarted
+    ? t.status.opening
+    : result
+      ? result.winner === 0
+        ? t.status.draw
+        : mode === 'local'
+          ? result.winner === RAIDER
+            ? t.status.raiderWin
+            : t.status.guardWin
+          : result.winner === human
+            ? t.status.gloriousWin
+            : t.status.aiWin
+      : busy
+        ? t.status.moving
+        : mode === 'local'
+          ? t.status.localTurn(turnSideName)
+          : state.turn === human
+            ? t.status.yourTurn
+            : t.status.aiThinking(levelTitle);
 
-  const statusDetail = result
-    ? RESULT_TEXT[result.reason]
-    : hint
-      ? `Совет: ${coord(hint.move.from)}–${coord(hint.move.to)}. ${hint.reason}`
-      : feedback ||
-        (selected !== null
-          ? options.length
-            ? `Доступно ходов: ${options.length}`
-            : 'У этой фишки нет свободного пути.'
-          : '');
+  const statusDetail = !matchStarted
+    ? ''
+    : result
+      ? t.resultText[result.reason]
+      : hint
+        ? t.status.hintPrefix(coord(hint.move.from), coord(hint.move.to), hint.reason)
+        : feedback ||
+          (selected !== null
+            ? options.length
+              ? t.status.availableMoves(options.length)
+              : t.status.noPath
+            : '');
+
+  const counts = useMemo(() => {
+    let raiders = 0;
+    let guards = 0;
+    for (const p of state.board) {
+      if (p === RAIDER) raiders++;
+      else if (sideOf(p) === GUARD) guards++;
+    }
+    return { raiders, guards };
+  }, [state.board]);
 
   const hudLeft = (
-    <BannerFrame active={!result} className="hud-factions" aria-label="Стороны партии">
-      <FactionCard side={RAIDER} session={session} board={state.board} motion={motionState} />
-      <FactionCard side={GUARD} session={session} board={state.board} motion={motionState} />
-    </BannerFrame>
+    <HudPlaque active={!result} className="hud-factions" aria-label={t.factions.aria}>
+      <FactionCard side={RAIDER} session={session} board={state.board} motion={motionState} lang={lang} />
+      <FactionCard side={GUARD} session={session} board={state.board} motion={motionState} lang={lang} />
+    </HudPlaque>
   );
 
   const hudRight = (
-    <BannerFrame active={!!result} className={'hud-status' + (result ? ' has-result' : '')} aria-live="polite">
-      <div className="hud-status-head">
-        <span className="turn-no">Ход {String(ply + (result ? 0 : 1)).padStart(2, '0')}</span>
-        <h1 id="game-title">{headline}</h1>
-      </div>
-      {statusDetail && <p className="status-detail">{statusDetail}</p>}
-      <div className="hud-actions">
+    <div className="hud-right-stack">
+      <HudPlaque active={!!result} className={'hud-status' + (result ? ' has-result' : '')} aria-live="polite">
+        <div className="hud-status-head">
+          <span className="turn-no">{t.status.turnNo(ply + (result ? 0 : 1))}</span>
+          <h1 id="game-title">{headline}</h1>
+        </div>
+        {statusDetail && <p className="status-detail">{statusDetail}</p>}
+      </HudPlaque>
+
+      <div className="hud-btn-stack" role="group" aria-label={t.actions.turnActionsAria}>
         <button
           type="button"
-          className="hud-link"
+          className="hud-standalone-btn"
           disabled={!canUndoSession(session)}
           onClick={handleUndo}
-          title="Отменить ход (Z)"
+          title={t.actions.undoTitle}
         >
-          <ArrowCounterClockwise size={15} aria-hidden="true" />
-          <span>Отменить</span>
+          <ArrowCounterClockwise size={16} aria-hidden="true" />
+          <span>{t.actions.undo}</span>
         </button>
         <button
           type="button"
-          className="hud-link"
+          className="hud-standalone-btn"
           disabled={!canInteract || hintLoading}
           onClick={requestHint}
-          title="Подсказать ход (H)"
+          title={t.actions.hintTitle}
         >
-          <Lightbulb size={15} weight="duotone" aria-hidden="true" />
-          <span>{hintLoading ? 'Поиск…' : 'Подсказать ход'}</span>
+          <Lightbulb size={16} weight="duotone" aria-hidden="true" />
+          <span>{hintLoading ? t.actions.searching : t.actions.hint}</span>
         </button>
         <button
           type="button"
-          className="hud-link"
+          className="hud-standalone-btn"
           onClick={toggleFullscreen}
-          title={expanded ? 'Свернуть (Esc)' : 'Во весь экран (F)'}
+          title={expanded ? t.actions.collapseTitle : t.actions.fullscreenTitle}
         >
-          {expanded ? <CornersIn size={15} aria-hidden="true" /> : <CornersOut size={15} aria-hidden="true" />}
-          <span>{expanded ? 'Свернуть' : 'Во весь экран'}</span>
+          {expanded ? <CornersIn size={16} aria-hidden="true" /> : <CornersOut size={16} aria-hidden="true" />}
+          <span>{expanded ? t.actions.collapse : t.actions.fullscreen}</span>
         </button>
         {result && finaleDismissed && (
           <button
             type="button"
-            className="hud-link is-highlight"
+            className="hud-standalone-btn is-highlight"
             onClick={() => setFinaleDismissed(false)}
           >
-            <span>Итог партии</span>
+            <span>{t.actions.matchResult}</span>
           </button>
         )}
       </div>
-    </BannerFrame>
+    </div>
   );
+
+  const startOverlay =
+    !matchStarted && !result ? (
+      <div className="start-match-overlay">
+        <svg className="start-match-celtic" viewBox="0 0 440 240" fill="none" aria-hidden="true">
+          <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="220" cy="120" r="76" strokeWidth="1" strokeOpacity="0.82" />
+            <circle cx="220" cy="120" r="88" strokeWidth="0.9" strokeOpacity="0.5" strokeDasharray="5 5" />
+            {/* Clean 4-fold Celtic interlace diamond & vesica loops */}
+            <polygon points="220,24 316,120 220,216 124,120" strokeWidth="1" strokeOpacity="0.72" />
+            <polygon points="220,42 298,120 220,198 142,120" strokeWidth="0.85" strokeOpacity="0.45" />
+            <path d="M 152 120 C 178 76, 262 76, 288 120 C 262 164, 178 164, 152 120 Z" strokeWidth="1" strokeOpacity="0.65" />
+            <path d="M 220 52 C 254 84, 254 156, 220 188 C 186 156, 186 84, 220 52 Z" strokeWidth="0.95" strokeOpacity="0.58" />
+            {/* Subtle horizontal Celtic wing knots */}
+            <path d="M 28 120 C 56 96, 94 96, 124 120 C 94 144, 56 144, 28 120 Z" strokeWidth="0.95" strokeOpacity="0.62" />
+            <path d="M 412 120 C 384 96, 346 96, 316 120 C 346 144, 384 144, 412 120 Z" strokeWidth="0.95" strokeOpacity="0.62" />
+            <line x1="16" y1="120" x2="124" y2="120" strokeWidth="0.8" strokeOpacity="0.38" />
+            <line x1="316" y1="120" x2="424" y2="120" strokeWidth="0.8" strokeOpacity="0.38" />
+            {/* Cardinal micro-diamonds */}
+            <polygon points="220,18 224,24 220,30 216,24" fill="currentColor" fillOpacity="0.6" stroke="none" />
+            <polygon points="220,210 224,216 220,222 216,216" fill="currentColor" fillOpacity="0.6" stroke="none" />
+            <polygon points="22,120 28,116 34,120 28,124" fill="currentColor" fillOpacity="0.55" stroke="none" />
+            <polygon points="406,120 412,116 418,120 412,124" fill="currentColor" fillOpacity="0.55" stroke="none" />
+          </g>
+        </svg>
+        <RuneActionButton className="start-match-btn" onClick={() => setModal('new')}>
+          {t.actions.startMatch}
+        </RuneActionButton>
+      </div>
+    ) : null;
 
   const finaleOverlay =
     result && !finaleDismissed ? (
@@ -595,6 +682,11 @@ export function App() {
         result={result}
         humanSide={human}
         mode={mode}
+        level={levelTitle}
+        lang={lang}
+        ply={ply}
+        durationSec={matchDurationSec}
+        counts={counts}
         onNewGame={() => startNewGame(human, level, mode)}
         onSwapSides={() => startNewGame(human === RAIDER ? GUARD : RAIDER, level, mode)}
         onChooseMode={() => setModal('new')}
@@ -605,21 +697,31 @@ export function App() {
   return (
     <>
       <a className="skip" href="#arena">
-        К игровому полю
+        {t.skipToBoard}
       </a>
 
-      <header id="top">
-        <div className="shell mast">
-          <a className="home" href="#top" aria-label="Hnefatafl">
+      <div id="top" className="top-anchor" aria-hidden="true" />
+      <header className="site-header">
+        <div className="shell mast arena-shell">
+          <a
+            className="home"
+            href="#top"
+            aria-label="Hnefatafl"
+            onClick={(e) => {
+              e.preventDefault();
+              const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+            }}
+          >
             <LogoBrand />
           </a>
 
-          <nav aria-label="Навигация" className="mast-nav">
+          <nav aria-label={t.nav.aria} className="mast-nav">
             <button type="button" className="nav-link" onClick={() => setModal('new')}>
-              Новая сага
+              {t.nav.newSaga}
             </button>
             <a href="#rules" className="nav-link">
-              Правила
+              {t.nav.rules}
             </a>
             <button
               type="button"
@@ -627,20 +729,41 @@ export function App() {
               aria-pressed={prefs.hints}
               onClick={() => togglePref('hints')}
             >
-              Подсказки
+              {t.nav.hints}
             </button>
             <button type="button" className="nav-link" onClick={() => setModal('settings')}>
-              Настройки
+              {t.nav.settings}
             </button>
           </nav>
 
           <div className="mast-actions">
             <button
               type="button"
+              className="lang-toggle-btn"
+              aria-label={t.actions.switchLang}
+              title={t.actions.switchLang}
+              onClick={() => preference('lang', lang === 'ru' ? 'en' : 'ru')}
+            >
+              <span>{lang === 'ru' ? 'EN' : 'RU'}</span>
+            </button>
+
+            <button
+              type="button"
+              className={'audio-icon-btn' + (hudHidden ? ' is-toggled' : '')}
+              aria-label={hudHidden ? t.actions.showHud : t.actions.hideHud}
+              aria-pressed={hudHidden}
+              title={hudHidden ? t.actions.showHud : t.actions.hideHud}
+              onClick={() => setHudHidden((v) => !v)}
+            >
+              {hudHidden ? <EyeSlash size={19} aria-hidden="true" /> : <Eye size={19} weight="duotone" aria-hidden="true" />}
+            </button>
+
+            <button
+              type="button"
               className="audio-icon-btn"
-              aria-label={expanded ? 'Свернуть' : 'Во весь экран'}
+              aria-label={expanded ? t.actions.collapse : t.actions.fullscreen}
               aria-pressed={expanded}
-              title={expanded ? 'Свернуть (Esc)' : 'Во весь экран (F)'}
+              title={expanded ? t.actions.collapseTitle : t.actions.fullscreenTitle}
               onClick={toggleFullscreen}
             >
               {expanded ? <CornersIn size={19} aria-hidden="true" /> : <CornersOut size={19} aria-hidden="true" />}
@@ -650,9 +773,9 @@ export function App() {
               type="button"
               data-audio-control
               className="audio-icon-btn"
-              aria-label={audioActive ? 'Выключить звук' : 'Включить звук'}
+              aria-label={audioActive ? t.actions.muteAudio : t.actions.unmuteAudio}
               aria-pressed={audioActive}
-              title={audioActive ? 'Выключить звук' : 'Включить звук'}
+              title={audioActive ? t.actions.muteAudio : t.actions.unmuteAudio}
               onClick={toggleAudioMute}
             >
               {audioActive ? (
@@ -665,7 +788,7 @@ export function App() {
             <button
               type="button"
               className="mobile-menu icon-button"
-              aria-label="Меню"
+              aria-label={t.nav.menu}
               aria-expanded={menu}
               onClick={() => setMenu(!menu)}
             >
@@ -674,18 +797,24 @@ export function App() {
           </div>
 
           {menu && (
-            <nav aria-label="Мобильное меню" className="mobile-nav">
+            <nav aria-label={t.nav.mobileAria} className="mobile-nav">
               <button type="button" onClick={() => { setMenu(false); setModal('new'); }}>
-                Новая сага
+                {t.nav.newSaga}
               </button>
               <a href="#rules" onClick={() => setMenu(false)}>
-                Правила
+                {t.nav.rules}
               </a>
               <button type="button" onClick={() => { setMenu(false); togglePref('hints'); }}>
-                Подсказки: {prefs.hints ? 'вкл' : 'выкл'}
+                {t.nav.hints}: {prefs.hints ? t.nav.hintsStateOn : t.nav.hintsStateOff}
               </button>
               <button type="button" onClick={() => { setMenu(false); setModal('settings'); }}>
-                Настройки
+                {t.nav.settings}
+              </button>
+              <button type="button" onClick={() => { setMenu(false); toggleFullscreen(); }}>
+                {expanded ? t.actions.collapse : t.actions.fullscreen}
+              </button>
+              <button type="button" onClick={() => { setMenu(false); preference('lang', lang === 'ru' ? 'en' : 'ru'); }}>
+                {lang === 'ru' ? 'English (EN)' : 'Русский (RU)'}
               </button>
             </nav>
           )}
@@ -697,6 +826,7 @@ export function App() {
         <Board
           frameRef={boardFrameRef}
           expanded={expanded}
+          lang={lang}
           state={state}
           activeTurn={state.turn}
           canInteract={canInteract}
@@ -720,11 +850,13 @@ export function App() {
           atmosphereRunning={true}
           hudLeft={hudLeft}
           hudRight={hudRight}
+          hudHidden={hudHidden}
+          startOverlay={startOverlay}
           finaleOverlay={finaleOverlay}
         />
       </main>
 
-      <Footer />
+      <Footer lang={lang} />
 
       {modal && (
         <Dialogs
@@ -732,11 +864,22 @@ export function App() {
           type={modal}
           close={() => setModal(null)}
           session={session}
+          lang={lang}
+          onLangChange={(nextLang) => preference('lang', nextLang)}
           onStart={startNewGame}
           onPref={togglePref}
           onLevel={(value) => setSession((p) => ({ ...p, level: value }))}
-          onVolume={(value) => preference('volume', value)}
+          onVolume={(value) => {
+            if (prefs.music) track.activate();
+            preference('volume', value);
+          }}
           onSfxVolume={(value) => preference('sfxVolume', value)}
+          onSfxPreview={(value) => {
+            if (prefs.sound) {
+              unlockEffects();
+              playSettle(GUARD, value);
+            }
+          }}
         />
       )}
     </>

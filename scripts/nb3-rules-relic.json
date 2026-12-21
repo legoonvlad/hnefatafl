@@ -1,0 +1,14 @@
+[
+  {
+    "name": "rules_relic_board",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "d:/AI Agents/Codex/Hnefatafl/v6/public/assets/board-barrow.webp",
+      "d:/AI Agents/Codex/Hnefatafl/v6/public/assets/token-king.webp"
+    ],
+    "outBasePath": "d:/AI Agents/Codex/Hnefatafl/v6/output/nb3-raw/rules_relic_board",
+    "prompt": "Wide atmospheric overhead three-quarter dark-Nordic hand-inked illustration of an ancient weathered carved oak-and-stone Hnefatafl relic board resting in shadow, intricate Norse knotwork borders, carved central throne rune and corner sanctuary squares, several aged wooden raven and shield game pieces resting on the carved grid, warm amber-gold rim lighting fading softly into deep dark oxblood-burgundy and obsidian vignette around all four edges (#19060c), cohesive hand-drawn ink linework matching the reference board, NO text, NO letters, NO numbers, NO UI frames."
+  }
+]

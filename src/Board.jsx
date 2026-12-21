@@ -16,6 +16,7 @@ import { BattleVFX } from './BattleVFX.jsx';
 import { TornEdge } from './VikingChrome.jsx';
 import { useBoardDrag } from './useBoardDrag.js';
 import { asset } from './assets.js';
+import { getStrings } from './i18n.js';
 
 export const PIECES = {
   [RAIDER]: ['Нападающий', 'token-raider.webp'],
@@ -40,6 +41,7 @@ function cellCenterPct(theme, sq) {
 export function Board({
   frameRef,
   expanded = false,
+  lang = 'ru',
   state,
   activeTurn,
   canInteract,
@@ -56,6 +58,8 @@ export function Board({
   atmosphereRunning,
   hudLeft,
   hudRight,
+  hudHidden = false,
+  startOverlay = null,
   finaleOverlay,
   children,
 }) {
@@ -63,10 +67,15 @@ export function Board({
   const frame = frameRef ?? localFrame;
   const grid = useRef(null);
   const ghost = useRef(null);
-  const worldRef = useRef(null);
   const [focusAt, setFocusAt] = useState(THRONE);
 
   const theme = BOARD_THEME;
+  const pt = getStrings(lang).pieces;
+  const pieceNames = {
+    [RAIDER]: pt.raider,
+    [GUARD]: pt.guard,
+    [KING]: pt.king,
+  };
 
   const threats = useMemo(() => {
     if (!hint) return null;
@@ -103,17 +112,11 @@ export function Board({
     grid.current?.children[next]?.focus();
   }
 
-  function handleWorldMove(e) {
-    if (!worldRef.current) return;
-    const rect = worldRef.current.getBoundingClientRect();
-    const x = (((e.clientX - rect.left) / rect.width) * 100).toFixed(1);
-    const y = (((e.clientY - rect.top) / rect.height) * 100).toFixed(1);
-    worldRef.current.style.setProperty('--torch-x', `${x}%`);
-    worldRef.current.style.setProperty('--torch-y', `${y}%`);
-  }
-
   const hintFrom = hint?.move ? cellCenterPct(theme, hint.move.from) : null;
   const hintTo = hint?.move ? cellCenterPct(theme, hint.move.to) : null;
+  const lastFrom = state.last ? cellCenterPct(theme, state.last.from) : null;
+  const lastTo = state.last ? cellCenterPct(theme, state.last.to) : null;
+  const lastIsRaider = state.last?.piece === RAIDER;
   const gridStyle = useMemo(
     () => ({
       gridTemplateColumns: theme.colWeights.map((w) => `${w}fr`).join(' '),
@@ -126,34 +129,11 @@ export function Board({
     <section
       ref={frame}
       className={'board-frame' + (expanded ? ' expanded' : '')}
-      aria-label="Игровое поле"
+      aria-label={pt.boardAria}
     >
-      <svg className="world-mask-defs" width="0" height="0" aria-hidden="true">
-        <defs>
-          <filter id="world-torn-feather" x="-12%" y="-5%" width="124%" height="110%">
-            <feGaussianBlur stdDeviation="0.018" />
-          </filter>
-          <mask id="world-torn-mask" maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox">
-            <g filter="url(#world-torn-feather)">
-              <path
-                fill="white"
-                d="M 0.022,0 L 0.976,0 C 0.955,0.14 0.922,0.22 0.946,0.36 C 0.968,0.49 0.988,0.58 0.952,0.72 C 0.928,0.82 0.964,0.92 0.982,1 L 0.018,1 C 0.048,0.89 0.074,0.78 0.042,0.64 C 0.014,0.51 0.022,0.40 0.056,0.27 C 0.078,0.17 0.040,0.08 0.022,0 Z"
-              />
-              <ellipse cx="0.014" cy="0.21" rx="0.028" ry="0.11" fill="black" opacity="0.6" />
-              <ellipse cx="0.024" cy="0.69" rx="0.036" ry="0.14" fill="black" opacity="0.55" />
-              <ellipse cx="0.986" cy="0.33" rx="0.034" ry="0.13" fill="black" opacity="0.6" />
-              <ellipse cx="0.972" cy="0.81" rx="0.026" ry="0.09" fill="black" opacity="0.5" />
-            </g>
-          </mask>
-        </defs>
-      </svg>
       <div className="scene">
-        <div
-          className="arena-ambient-bg"
-          style={{ backgroundImage: `url("${asset(theme.file)}")` }}
-          aria-hidden="true"
-        />
-        <div ref={worldRef} className="world" onPointerMove={handleWorldMove}>
+        <div className="arena-ambient-bg" aria-hidden="true" />
+        <div className="world">
           <img
             className="forest theme-barrow"
             src={asset(theme.file)}
@@ -161,17 +141,49 @@ export function Board({
             fetchPriority="high"
             draggable="false"
           />
-          <div className="torch-sheen" aria-hidden="true" />
           <BattleVFX ref={vfxRef} enabled={atmosphereRunning} />
 
           <div className="stone-field" style={theme.box}>
+            {lastFrom && lastTo && (
+              <svg className="last-move-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient
+                    id="last-move-grad"
+                    gradientUnits="userSpaceOnUse"
+                    x1={lastFrom.x}
+                    y1={lastFrom.y}
+                    x2={lastTo.x}
+                    y2={lastTo.y}
+                  >
+                    <stop offset="0%" stopColor={lastIsRaider ? '#f27480' : '#f2d492'} stopOpacity="0.14" />
+                    <stop offset="100%" stopColor={lastIsRaider ? '#f27480' : '#f2d492'} stopOpacity="0.34" />
+                  </linearGradient>
+                </defs>
+                <circle
+                  cx={lastFrom.x}
+                  cy={lastFrom.y}
+                  r="1.15"
+                  className="last-move-origin"
+                  stroke={lastIsRaider ? '#f27480' : '#f2d492'}
+                />
+                <line
+                  x1={lastFrom.x}
+                  y1={lastFrom.y}
+                  x2={lastTo.x}
+                  y2={lastTo.y}
+                  className="last-move-line"
+                  stroke="url(#last-move-grad)"
+                />
+              </svg>
+            )}
+
             <div
               className="grid"
               style={gridStyle}
               ref={grid}
               data-selected-side={selected !== null ? (sideOf(state.board[selected]) === RAIDER ? 'raider' : 'guard') : ''}
               role="group"
-              aria-label="Клетки поля 11 на 11. Стрелки для перемещения, ввод или пробел для выбора."
+              aria-label={pt.gridAria}
               onPointerMove={dragHandlers.onPointerMove}
               onPointerUp={dragHandlers.onPointerUp}
               onPointerCancel={dragHandlers.onPointerCancel}
@@ -200,8 +212,8 @@ export function Board({
 
                 const label = [
                   coord(i),
-                  PIECES[piece]?.[0] || (corner ? 'Убежище' : i === THRONE ? 'Трон' : 'Пусто'),
-                  valid ? 'Разрешённый ход' : '',
+                  pieceNames[piece] || (corner ? pt.refuge : i === THRONE ? pt.throne : pt.empty),
+                  valid ? pt.legalMove : '',
                 ]
                   .filter(Boolean)
                   .join(', ');
@@ -250,13 +262,17 @@ export function Board({
 
             <div ref={ghost} className="drag-ghost" aria-hidden="true" hidden />
             <BoardMotion gridRef={grid} motion={motion} Token={Token} theme={theme} />
+            {startOverlay}
           </div>
         </div>
         {finaleOverlay}
       </div>
 
       {(hudLeft || hudRight) && (
-        <div className="arena-hud-dock">
+        <div
+          className={'arena-hud-dock' + (hudHidden ? ' is-hidden' : '')}
+          aria-hidden={hudHidden || undefined}
+        >
           <div className="arena-hud-slot arena-hud-left">{hudLeft}</div>
           <div className="arena-hud-slot arena-hud-right">{hudRight}</div>
         </div>

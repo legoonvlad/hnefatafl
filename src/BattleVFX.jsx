@@ -16,34 +16,66 @@ export const BattleVFX = forwardRef(function BattleVFX({ enabled }, ref) {
       const now = performance.now();
 
       if (kind === 'settle') {
-        for (let i = 0; i < 6; i++) {
-          const ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.65;
-          const spd = 0.000018 + Math.random() * 0.000024;
+        const isRaider = side === 'raider';
+        const ring1 = isRaider ? 'rgba(246, 108, 120, 0.90)' : 'rgba(248, 212, 128, 0.92)';
+        const ring2 = isRaider ? 'rgba(204, 42, 56, 0.82)' : 'rgba(226, 176, 78, 0.82)';
+        const ring3 = isRaider ? 'rgba(252, 146, 154, 0.68)' : 'rgba(255, 226, 152, 0.68)';
+        const shadowColor = isRaider ? 'rgba(82, 14, 24, 0.78)' : 'rgba(88, 56, 16, 0.78)';
+        const dustColor = isRaider ? '218, 86, 98' : '228, 194, 122';
+
+        burstsRef.current.push(
+          {
+            kind: 'tectonicRing',
+            xPct,
+            yPct,
+            start: now,
+            dur: 420,
+            maxR: 0.025,
+            baseWidth: 2.6,
+            cracks: true,
+            color: ring1,
+            shadowColor,
+          },
+          {
+            kind: 'tectonicRing',
+            xPct,
+            yPct,
+            start: now + 80,
+            dur: 530,
+            maxR: 0.033,
+            baseWidth: 1.9,
+            cracks: true,
+            color: ring2,
+            shadowColor,
+          },
+          {
+            kind: 'tectonicRing',
+            xPct,
+            yPct,
+            start: now + 165,
+            dur: 640,
+            maxR: 0.039,
+            baseWidth: 1.3,
+            cracks: false,
+            color: ring3,
+            shadowColor,
+          }
+        );
+
+        for (let i = 0; i < 8; i++) {
+          const ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.42;
+          const spd = 0.000014 + Math.random() * 0.000006;
           burstsRef.current.push({
             kind: 'dust',
             xPct: xPct + Math.cos(ang) * 0.006,
             yPct: yPct + Math.sin(ang) * 0.006,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 0.000008,
-            start: now + i * 16,
-            dur: 520 + Math.random() * 200,
-            r: 10 + Math.random() * 12,
-            alpha: 0.18 + Math.random() * 0.08,
-            color: '196, 186, 158',
-          });
-        }
-        for (let i = 0; i < 4; i++) {
-          burstsRef.current.push({
-            kind: 'wisp',
-            xPct: xPct + (Math.random() - 0.5) * 0.022,
-            yPct: yPct + (Math.random() - 0.5) * 0.014,
-            vx: (Math.random() - 0.5) * 0.000012,
-            vy: -0.000024 - Math.random() * 0.000018,
-            phase: Math.random() * Math.PI * 2,
-            start: now + 30 + i * 35,
-            dur: 580 + Math.random() * 220,
-            r: 2.2 + Math.random() * 1.4,
-            color: side === 'raider' ? 'rgba(154, 214, 248, 0.85)' : 'rgba(242, 204, 124, 0.85)',
+            vy: Math.sin(ang) * spd,
+            start: now + i * 10,
+            dur: 460 + Math.random() * 160,
+            r: 8 + Math.random() * 6,
+            alpha: 0.16 + Math.random() * 0.06,
+            color: dustColor,
           });
         }
       } else if (kind === 'capture') {
@@ -221,7 +253,40 @@ export const BattleVFX = forwardRef(function BattleVFX({ enabled }, ref) {
           if (p >= 1) continue;
           nextBursts.push(b);
 
-          if (b.kind === 'ring') {
+          if (b.kind === 'tectonicRing') {
+            const ease = 1 - Math.pow(1 - p, 3.2);
+            const rad = w * (0.012 + (b.maxR - 0.012) * ease);
+            const fade = Math.pow(1 - p, 1.35);
+            const cx = b.xPct * w;
+            const cy = b.yPct * h;
+
+            ctx.save();
+            ctx.globalAlpha = fade * 0.75;
+            ctx.strokeStyle = b.shadowColor || b.color;
+            ctx.lineWidth = b.baseWidth * (1.2 - p * 0.75);
+            ctx.beginPath();
+            ctx.arc(cx, cy, rad + 1.5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.globalAlpha = fade;
+            ctx.strokeStyle = b.color;
+            ctx.lineWidth = b.baseWidth * (1 - p * 0.65);
+            ctx.beginPath();
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (b.cracks) {
+              ctx.globalAlpha = fade * 0.62;
+              ctx.strokeStyle = b.shadowColor || b.color;
+              ctx.lineWidth = Math.max(1, b.baseWidth * 0.55 * (1 - p * 0.5));
+              ctx.setLineDash([8, 12, 4, 15]);
+              ctx.beginPath();
+              ctx.arc(cx, cy, rad * 0.92, 0.35, Math.PI * 2 + 0.35);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+            ctx.restore();
+          } else if (b.kind === 'ring') {
             const rad = w * b.maxR * (0.25 + 0.75 * (1 - Math.pow(1 - p, 2)));
             ctx.save();
             ctx.globalAlpha = 1 - p;

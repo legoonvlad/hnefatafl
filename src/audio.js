@@ -2,34 +2,137 @@ import { useEffect, useRef, useState } from 'react';
 import { Howl, Howler } from 'howler';
 import { asset } from './assets.js';
 import { KING } from './engine.js';
+import {
+  PROC_TRACK_IDS,
+  SOUNDTRACK_COUNT,
+  createProceduralTrack,
+  pickNextTrackIndex,
+} from './soundtrack.js';
 
 export function useSoundtrack(prefs) {
   const [activated, setActivated] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [visible, setVisible] = useState(typeof document !== 'undefined' ? !document.hidden : true);
-  const track = useRef(null);
+  const howlRef = useRef(null);
+  const procRef = useRef(null);
+  const activeKindRef = useRef(null); // 'howl' | 'proc' | null
+  const trackIdxRef = useRef(-1);
+  const bagRef = useRef([]);
+  const pauseTimerRef = useRef(null);
+  const nextTimerRef = useRef(null);
+  const fadeOutTimerRef = useRef(null);
   const wanted = activated && prefs.music && visible;
   const requested = useRef(false);
   requested.current = wanted;
+  const volRef = useRef(prefs.volume / 100);
+  volRef.current = Math.max(0, Math.min(1, prefs.volume / 100));
+
+  function clearTimers() {
+    if (pauseTimerRef.current) {
+      clearTimeout(pauseTimerRef.current);
+      pauseTimerRef.current = null;
+    }
+    if (nextTimerRef.current) {
+      clearTimeout(nextTimerRef.current);
+      nextTimerRef.current = null;
+    }
+    if (fadeOutTimerRef.current) {
+      clearTimeout(fadeOutTimerRef.current);
+      fadeOutTimerRef.current = null;
+    }
+  }
+
+  function stopCurrent(fadeMs = 260) {
+    if (procRef.current) {
+      procRef.current.stop(fadeMs);
+      procRef.current = null;
+    }
+    if (howlRef.current && howlRef.current.playing()) {
+      const h = howlRef.current;
+      h.fade(h.volume(), 0, fadeMs);
+      pauseTimerRef.current = setTimeout(() => {
+        if (!requested.current || activeKindRef.current !== 'howl') h.pause();
+      }, fadeMs + 25);
+    }
+    activeKindRef.current = null;
+    setPlaying(false);
+  }
+
+  function startTrackAt(idx, fadeMs = 2400) {
+    if (!requested.current) return;
+    clearTimers();
+    trackIdxRef.current = idx;
+
+    if (idx === 0) {
+      if (!howlRef.current) {
+        howlRef.current = new Howl({
+          src: [asset('mountain-pass.ogg'), asset('mountain-pass.mp3')],
+          format: ['ogg', 'mp3'],
+          loop: false,
+          preload: false,
+          volume: 0,
+          onplay: () => setPlaying(true),
+          onpause: () => setPlaying(false),
+          onend: () => {
+            setPlaying(false);
+            if (!requested.current) return;
+            nextTimerRef.current = setTimeout(() => {
+              if (!requested.current) return;
+              const next = pickNextTrackIndex(SOUNDTRACK_COUNT, trackIdxRef.current, bagRef.current);
+              startTrackAt(next, 2600);
+            }, 1200);
+          },
+          onplayerror() {
+            setPlaying(false);
+            this.once('unlock', () => {
+              if (requested.current && activeKindRef.current === 'howl' && !this.playing()) {
+                this.play();
+              }
+            });
+          },
+        });
+      }
+      const h = howlRef.current;
+      activeKindRef.current = 'howl';
+      const begin = () => {
+        if (!requested.current || activeKindRef.current !== 'howl') return;
+        if (!h.playing()) h.play();
+        h.fade(0, volRef.current, fadeMs);
+      };
+      if (h.state() === 'unloaded') {
+        h.once('load', begin);
+        h.load();
+      } else if (h.state() === 'loaded') {
+        begin();
+      } else {
+        h.once('load', begin);
+      }
+      return;
+    }
+
+    const c = ensureCtx();
+    if (!c) return;
+    const procId = PROC_TRACK_IDS[idx - 1];
+    activeKindRef.current = 'proc';
+    const track = createProceduralTrack(c, procId, {
+      onEnded: () => {
+        procRef.current = null;
+        setPlaying(false);
+        if (!requested.current) return;
+        nextTimerRef.current = setTimeout(() => {
+          if (!requested.current) return;
+          const next = pickNextTrackIndex(SOUNDTRACK_COUNT, trackIdxRef.current, bagRef.current);
+          startTrackAt(next, 2600);
+        }, 1200);
+      },
+    });
+    procRef.current = track;
+    track.start(volRef.current, fadeMs);
+    setPlaying(true);
+  }
 
   function activate() {
-    if (!track.current) {
-      track.current = new Howl({
-        src: [asset('mountain-pass.ogg'), asset('mountain-pass.mp3')],
-        format: ['ogg', 'mp3'],
-        loop: true,
-        preload: false,
-        volume: 0,
-        onplay: () => setPlaying(true),
-        onpause: () => setPlaying(false),
-        onplayerror() {
-          setPlaying(false);
-          this.once('unlock', () => {
-            if (requested.current && !this.playing()) this.play();
-          });
-        },
-      });
-    }
+    ensureCtx();
     Howler.ctx?.resume()?.catch(() => {});
     setActivated(true);
   }
@@ -55,32 +158,35 @@ export function useSoundtrack(prefs) {
     return () => document.removeEventListener('visibilitychange', visibility);
   }, []);
 
+  // Start / stop / pause transitions
   useEffect(() => {
-    const music = track.current;
-    if (!music) return;
     if (!wanted) {
-      if (!music.playing()) {
-        music.pause();
-        return;
-      }
-      music.fade(music.volume(), 0, 220);
-      const timer = setTimeout(() => music.pause(), 225);
-      return () => clearTimeout(timer);
+      clearTimers();
+      stopCurrent(240);
+      return;
     }
-    if (music.state() === 'unloaded') music.load();
-    function begin() {
-      if (!requested.current) return;
-      if (!music.playing()) music.play();
-      music.fade(music.volume(), prefs.volume / 100, 450);
+    if (!activeKindRef.current) {
+      const next = pickNextTrackIndex(SOUNDTRACK_COUNT, trackIdxRef.current, bagRef.current);
+      startTrackAt(next, 2200);
     }
-    if (music.state() === 'loaded') begin();
-    else music.once('load', begin);
-    return () => music.off('load', begin);
-  }, [wanted, prefs.volume]);
+  }, [wanted]);
+
+  // Smooth instant live volume response without restarting tracks
+  useEffect(() => {
+    if (!wanted) return;
+    const target = Math.max(0, Math.min(1, prefs.volume / 100));
+    if (activeKindRef.current === 'proc' && procRef.current) {
+      procRef.current.setVolume(target, 45);
+    } else if (activeKindRef.current === 'howl' && howlRef.current) {
+      howlRef.current.volume(target);
+    }
+  }, [prefs.volume, wanted]);
 
   useEffect(() => () => {
-    track.current?.unload();
-    track.current = null;
+    clearTimers();
+    stopCurrent(0);
+    howlRef.current?.unload();
+    howlRef.current = null;
   }, []);
 
   return { activate, playing, enabled: prefs.music && activated };
@@ -203,51 +309,51 @@ export function playSettle(piece, sfxVolume = 65) {
   if (!c || c.state !== 'running' || vol <= 0) return;
 
   const t = c.currentTime;
-  const detune = 1 + (Math.random() - 0.5) * 0.08;
+  const detune = 1 + (Math.random() - 0.5) * 0.06;
 
-  // Slate membrane thud
+  // Warm, velvety sub-bass stone/wood thump (non-fatiguing)
   const body = c.createOscillator();
   const bodyGain = c.createGain();
-  body.type = 'triangle';
-  body.frequency.setValueAtTime((piece === KING ? 195 : 240) * detune, t);
-  body.frequency.exponentialRampToValueAtTime(52, t + 0.085);
+  body.type = 'sine';
+  body.frequency.setValueAtTime((piece === KING ? 92 : 108) * detune, t);
+  body.frequency.exponentialRampToValueAtTime(piece === KING ? 38 : 44, t + 0.115);
   bodyGain.gain.setValueAtTime(0.0001, t);
-  bodyGain.gain.exponentialRampToValueAtTime(0.16 * vol, t + 0.003);
-  bodyGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+  bodyGain.gain.linearRampToValueAtTime(0.22 * vol, t + 0.008);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.145);
   body.connect(bodyGain).connect(c.destination);
   body.start(t);
-  body.stop(t + 0.12);
+  body.stop(t + 0.16);
 
-  // Stone contact transient
+  // Soft low-pass wooden contact thud (no harsh high-mid click)
   if (noiseBuffer) {
     const src = c.createBufferSource();
     src.buffer = noiseBuffer;
-    const bp = c.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(920 * detune, t);
-    bp.Q.setValueAtTime(2.2, t);
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(340 * detune, t);
+    lp.Q.setValueAtTime(0.8, t);
     const ng = c.createGain();
     ng.gain.setValueAtTime(0.0001, t);
-    ng.gain.exponentialRampToValueAtTime(0.14 * vol, t + 0.002);
-    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
-    src.connect(bp).connect(ng).connect(c.destination);
+    ng.gain.linearRampToValueAtTime(0.11 * vol, t + 0.005);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
+    src.connect(lp).connect(ng).connect(c.destination);
     src.start(t);
-    src.stop(t + 0.05);
+    src.stop(t + 0.075);
   }
 
-  // Subtle bronze crown resonance for the King
+  // Whisper-soft warm low-mid fifth for the King
   if (piece === KING) {
-    for (const freq of [293.66, 440]) {
+    for (const freq of [146.83, 220]) {
       const bell = c.createOscillator();
       const bg = c.createGain();
       bell.type = 'sine';
       bell.frequency.setValueAtTime(freq, t);
       bg.gain.setValueAtTime(0.0001, t);
-      bg.gain.exponentialRampToValueAtTime(0.032 * vol, t + 0.01);
-      bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      bg.gain.linearRampToValueAtTime(0.022 * vol, t + 0.015);
+      bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.23);
       bell.connect(bg).connect(c.destination);
       bell.start(t);
-      bell.stop(t + 0.3);
+      bell.stop(t + 0.25);
     }
   }
 }
@@ -298,24 +404,148 @@ export function playHintChime(sfxVolume = 65) {
   });
 }
 
+function triggerWarDrum(c, t, vol, freqStart = 112, freqEnd = 42, decay = 0.42) {
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freqStart, t);
+  osc.frequency.exponentialRampToValueAtTime(freqEnd, t + 0.14);
+
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(0.32 * vol, t + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  osc.connect(gain).connect(c.destination);
+  osc.start(t);
+  osc.stop(t + decay + 0.03);
+
+  if (noiseBuffer) {
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(420, t);
+    const ng = c.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.linearRampToValueAtTime(0.16 * vol, t + 0.008);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    src.connect(lp).connect(ng).connect(c.destination);
+    src.start(t);
+    src.stop(t + 0.18);
+  }
+}
+
+function triggerNordicHorn(c, startTime, freq, duration, vol, brightness = 1150) {
+  // Rich bronze Viking lur / war-horn: dual detuned sawtooth + brassy resonant filter + breath noise
+  const master = c.createGain();
+  master.gain.setValueAtTime(0.0001, startTime);
+  master.gain.linearRampToValueAtTime(vol, startTime + Math.min(0.18, duration * 0.25));
+  master.gain.setValueAtTime(vol * 0.92, startTime + duration * 0.68);
+  master.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(brightness * 0.55, startTime);
+  lp.frequency.exponentialRampToValueAtTime(brightness, startTime + 0.22);
+  lp.frequency.exponentialRampToValueAtTime(brightness * 0.45, startTime + duration);
+  lp.Q.setValueAtTime(1.8, startTime);
+
+  const formant = c.createBiquadFilter();
+  formant.type = 'peaking';
+  formant.frequency.setValueAtTime(520, startTime);
+  formant.Q.setValueAtTime(2.2, startTime);
+  formant.gain.setValueAtTime(5.5, startTime);
+
+  lp.connect(formant).connect(master).connect(c.destination);
+
+  // Subtle brass lip-vibrato
+  const vib = c.createOscillator();
+  const vibGain = c.createGain();
+  vib.frequency.setValueAtTime(4.6, startTime);
+  vibGain.gain.setValueAtTime(freq * 0.008, startTime);
+  vib.connect(vibGain);
+
+  for (const detuneCents of [-7, 0, 7]) {
+    const osc = c.createOscillator();
+    osc.type = detuneCents === 0 ? 'sawtooth' : 'triangle';
+    // Slight brass scoop into pitch
+    osc.frequency.setValueAtTime(freq * 0.975, startTime);
+    osc.frequency.exponentialRampToValueAtTime(freq, startTime + 0.09);
+    osc.detune.setValueAtTime(detuneCents, startTime);
+    vibGain.connect(osc.frequency);
+
+    const og = c.createGain();
+    og.gain.value = detuneCents === 0 ? 0.5 : 0.28;
+    osc.connect(og).connect(lp);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+  }
+
+  // Sub-octave bronze body resonance
+  const sub = c.createOscillator();
+  sub.type = 'sine';
+  sub.frequency.setValueAtTime(freq * 0.5, startTime);
+  const subGain = c.createGain();
+  subGain.gain.value = 0.26;
+  sub.connect(subGain).connect(master);
+  sub.start(startTime);
+  sub.stop(startTime + duration + 0.05);
+
+  vib.start(startTime);
+  vib.stop(startTime + duration + 0.05);
+
+  if (noiseBuffer) {
+    const breath = c.createBufferSource();
+    breath.buffer = noiseBuffer;
+    const bp = c.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(950, startTime);
+    bp.Q.setValueAtTime(2.5, startTime);
+    const bg = c.createGain();
+    bg.gain.setValueAtTime(0.0001, startTime);
+    bg.gain.linearRampToValueAtTime(vol * 0.14, startTime + 0.08);
+    bg.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.min(0.4, duration * 0.5));
+    breath.connect(bp).connect(bg).connect(c.destination);
+    breath.start(startTime);
+    breath.stop(startTime + Math.min(0.45, duration));
+  }
+}
+
 export function playFanfare(outcome, sfxVolume = 65) {
   const c = ensureCtx();
   const vol = sfxGain(sfxVolume);
-  if (!c || c.state !== 'running' || vol <= 0) return;
-  const chord = outcome === 'win' ? [220, 293.66, 440, 587.33] : outcome === 'loss' ? [196, 233.08, 293.66] : [261.63, 392.0];
-  chord.forEach((freq, i) => {
-    const t = c.currentTime + i * 0.09;
-    const osc = c.createOscillator();
-    const g = c.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.075 * vol, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
-    osc.connect(g).connect(c.destination);
-    osc.start(t);
-    osc.stop(t + 1.0);
-  });
+  if (!c || vol <= 0) return;
+
+  const fire = () => {
+    const now = c.currentTime + 0.02;
+    if (outcome === 'win') {
+      // Heroic Viking war-drum double strike + triumphant bronze lur fanfare (D3 -> A3 -> D4 + fifth)
+      triggerWarDrum(c, now, vol, 118, 42, 0.45);
+      triggerWarDrum(c, now + 0.28, vol * 0.85, 108, 40, 0.52);
+      triggerNordicHorn(c, now + 0.05, 146.83, 0.72, 0.14 * vol, 1050); // D3
+      triggerNordicHorn(c, now + 0.42, 220.0, 0.65, 0.15 * vol, 1280); // A3
+      triggerNordicHorn(c, now + 0.82, 293.66, 1.85, 0.17 * vol, 1480); // D4 triumphant sustain
+      triggerNordicHorn(c, now + 0.86, 220.0, 1.75, 0.11 * vol, 1120); // A3 warm fifth harmony
+      triggerNordicHorn(c, now + 0.90, 146.83, 1.70, 0.10 * vol, 920); // D3 deep drone
+    } else if (outcome === 'loss') {
+      // Solemn low war-drum toll + brooding descending Nordic horn (D3 -> C3 -> A2)
+      triggerWarDrum(c, now, vol * 0.95, 92, 34, 0.68);
+      triggerNordicHorn(c, now + 0.08, 146.83, 0.78, 0.13 * vol, 720); // D3
+      triggerNordicHorn(c, now + 0.62, 130.81, 0.76, 0.12 * vol, 620); // C3
+      triggerNordicHorn(c, now + 1.15, 110.0, 1.85, 0.14 * vol, 540); // A2 sombre fall
+      triggerNordicHorn(c, now + 1.22, 164.81, 1.65, 0.06 * vol, 480); // E3 hollow fifth
+    } else {
+      // Draw: ceremonial twin horn fifth
+      triggerWarDrum(c, now, vol * 0.75, 102, 38, 0.5);
+      triggerNordicHorn(c, now + 0.06, 146.83, 1.45, 0.12 * vol, 880);
+      triggerNordicHorn(c, now + 0.24, 220.0, 1.35, 0.10 * vol, 920);
+    }
+  };
+
+  if (c.state === 'suspended') {
+    c.resume().then(fire).catch(() => {});
+  } else if (c.state === 'running') {
+    fire();
+  }
 }
 
 export function useAmbientSound(prefs) {

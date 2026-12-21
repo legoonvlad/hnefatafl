@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#16060b" />
     <meta
       name="description"
-      content="Хнефатафл — скандинавская тактическая игра по копенгагенским правилам 11 на 11."
+      content="Хнефатафл - скандинавская тактическая игра по копенгагенским правилам 11 на 11."
     />
     <link rel="icon" type="image/webp" href="%BASE_URL%assets/logo-crest.webp" />
     <link rel="preload" as="image" href="%BASE_URL%assets/saga-panorama.webp" />
@@ -23,13 +23,16 @@
       #voyage .voyage-emblem{width:64px;height:64px;color:#f8f1e4;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7));margin-bottom:4px}
       #voyage strong{font:600 clamp(30px,4.4vw,52px)/1.05 Georgia,serif;letter-spacing:.24em;text-transform:uppercase;color:#f8f1e4;text-shadow:0 4px 20px rgba(0,0,0,.8)}
       #voyage .voyage-sub{font:400 clamp(11px,1.1vw,13px)/1.4 Georgia,serif;letter-spacing:.26em;text-transform:uppercase;color:#cbb082;margin-top:-4px}
-      #voyage .load-track{width:min(260px,62vw);height:2px;margin-top:8px;background:rgba(216,178,106,.22);overflow:hidden;border-radius:2px}
-      #voyage .load-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#b9323c,#e5b869,#fff0c8);transform-origin:left center;transform:scaleX(0);animation:voyage-fill 3.2s cubic-bezier(.22,1,.36,1) forwards}
+      #voyage .celtic-loader{width:min(336px,74vw);height:34px;margin-top:8px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.82))}
+      #voyage .celtic-loader svg{width:100%;height:100%;display:block;overflow:visible}
+      #voyage .voyage-fill-rect{transform-origin:26px 18px;transform:scaleX(0);animation:voyage-fill 3.2s cubic-bezier(.22,1,.36,1) forwards}
+      #voyage .voyage-lead-gem{transform:translateX(0);animation:voyage-gem 3.2s cubic-bezier(.22,1,.36,1) forwards}
       #voyage small{font:13px Georgia,serif;letter-spacing:.06em;color:#bca996}
       @keyframes voyage-drift{from{transform:scale(1)}to{transform:scale(1.07)}}
       @keyframes voyage-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+      @keyframes voyage-gem{from{transform:translateX(0)}to{transform:translateX(308px)}}
       @media(max-width:680px){#voyage .voyage-vignette{background:linear-gradient(180deg,rgba(6,2,5,.4) 0%,rgba(6,2,5,.86) 55%,#060205 100%)}#voyage .voyage-lockup{margin:auto 24px 48px;align-self:end}}
-      @media(prefers-reduced-motion:reduce){#voyage{transition:none}#voyage .voyage-art,#voyage .load-track i{animation:none;transform:none}}
+      @media(prefers-reduced-motion:reduce){#voyage{transition:none}#voyage .voyage-art,#voyage .voyage-fill-rect{animation:none;transform:none}#voyage .voyage-lead-gem{display:none}}
     </style>
   </head>
   <body>
@@ -49,7 +52,77 @@
         </svg>
         <strong>Hnefatafl</strong>
         <span class="voyage-sub">Сага Лесного Святилища</span>
-        <div class="load-track"><i></i></div>
+        <div class="celtic-loader" aria-hidden="true">
+          <svg viewBox="0 0 360 36" fill="none">
+            <defs>
+              <linearGradient id="voyage-gold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8e3ae" />
+                <stop offset="50%" stop-color="#c89a4b" />
+                <stop offset="100%" stop-color="#7c5320" />
+              </linearGradient>
+              <linearGradient id="voyage-bed" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#280914" />
+                <stop offset="55%" stop-color="#17050c" />
+                <stop offset="100%" stop-color="#0f0307" />
+              </linearGradient>
+              <linearGradient id="voyage-core" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#7d1c29" />
+                <stop offset="48%" stop-color="#b9323c" />
+                <stop offset="84%" stop-color="#e3b15a" />
+                <stop offset="100%" stop-color="#fce6aa" />
+              </linearGradient>
+              <radialGradient id="voyage-spark-glow">
+                <stop offset="0%" stop-color="#fff4d0" stop-opacity="0.95" />
+                <stop offset="45%" stop-color="#e8b862" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#e8b862" stop-opacity="0" />
+              </radialGradient>
+              <pattern id="voyage-braid-dim" width="22" height="16" patternUnits="userSpaceOnUse" patternTransform="translate(26 10)">
+                <path d="M 0 13 L 11 3 L 22 13" stroke="rgba(216,178,106,0.22)" stroke-width="1.6" stroke-linejoin="round" />
+                <path d="M 0 3 L 11 13 L 22 3" stroke="rgba(216,178,106,0.22)" stroke-width="1.6" stroke-linejoin="round" />
+                <polygon points="11,6.2 12.8,8 11,9.8 9.2,8" fill="rgba(216,178,106,0.26)" />
+              </pattern>
+              <pattern id="voyage-braid-lit" width="22" height="16" patternUnits="userSpaceOnUse" patternTransform="translate(26 10)">
+                <path d="M 0 13 L 11 3 L 22 13" stroke="#1b060c" stroke-width="4" stroke-linejoin="round" />
+                <path d="M 0 13 L 11 3 L 22 13" stroke="#f7d992" stroke-width="1.9" stroke-linejoin="round" />
+                <path d="M 0 3 L 11 13 L 22 3" stroke="#1b060c" stroke-width="4" stroke-linejoin="round" />
+                <path d="M 0 3 L 11 13 L 22 3" stroke="#ffe7ae" stroke-width="1.9" stroke-linejoin="round" />
+                <polygon points="11,5.6 13.4,8 11,10.4 8.6,8" fill="#fff2cc" />
+              </pattern>
+              <clipPath id="voyage-channel-clip">
+                <polygon points="26,18 35,10 325,10 334,18 325,26 35,26" />
+              </clipPath>
+              <clipPath id="voyage-bar-clip">
+                <rect class="voyage-fill-rect" x="26" y="8" width="308" height="20" />
+              </clipPath>
+            </defs>
+            <!-- Left & right Celtic spear-knot finials -->
+            <polygon points="3,18 14,14 20,18 14,22" fill="url(#voyage-gold)" />
+            <polygon points="357,18 346,14 340,18 346,22" fill="url(#voyage-gold)" />
+            <circle cx="24" cy="18" r="1.8" fill="#e8c47a" />
+            <circle cx="336" cy="18" r="1.8" fill="#e8c47a" />
+            <!-- Outer forged gold lozenge frame -->
+            <polygon points="20,18 33,6 327,6 340,18 327,30 33,30" fill="url(#voyage-bed)" stroke="url(#voyage-gold)" stroke-width="1.6" />
+            <polygon points="26,18 35,10 325,10 334,18 325,26 35,26" fill="rgba(12,3,7,0.68)" stroke="rgba(244,216,155,0.28)" stroke-width="0.9" />
+            <!-- Unlit etched Celtic interlace bed -->
+            <g clip-path="url(#voyage-channel-clip)">
+              <rect x="26" y="10" width="308" height="16" fill="url(#voyage-braid-dim)" />
+              <!-- Illuminated molten crimson-gold Celtic braid progress -->
+              <g clip-path="url(#voyage-bar-clip)">
+                <rect x="26" y="10" width="308" height="16" fill="url(#voyage-core)" fill-opacity="0.82" />
+                <rect x="26" y="10" width="308" height="16" fill="url(#voyage-braid-lit)" />
+                <line x1="34" y1="10.8" x2="326" y2="10.8" stroke="#fff0c4" stroke-opacity="0.55" stroke-width="0.9" />
+              </g>
+              <!-- Advancing rune-spark diamond -->
+              <g class="voyage-lead-gem">
+                <circle cx="26" cy="18" r="11" fill="url(#voyage-spark-glow)" />
+                <polygon points="26,11.5 31,18 26,24.5 21,18" fill="#fff6da" stroke="#a66824" stroke-width="0.9" />
+              </g>
+            </g>
+            <!-- Top & bottom center gold studs -->
+            <polygon points="180,1.5 184.5,6.5 180,9.5 175.5,6.5" fill="url(#voyage-gold)" />
+            <polygon points="180,34.5 184.5,29.5 180,26.5 175.5,29.5" fill="url(#voyage-gold)" />
+          </svg>
+        </div>
         <small>Пробуждаем древнюю доску…</small>
       </div>
     </div>

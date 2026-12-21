@@ -1,7 +1,7 @@
 .seal-ice {
-  --seal-light: 191 237 251;
-  --seal-fire: 95 195 239;
-  --seal-ink: 31 64 85;
+  --seal-light: 252 146 154;
+  --seal-fire: 214 48 62;
+  --seal-ink: 74 14 22;
 }
 .seal-gold {
   --seal-light: 255 228 161;
@@ -154,25 +154,42 @@
   will-change: transform;
 }
 
-.flight-aura {
+.drop-shadow-disc {
   position: absolute;
-  inset: 8%;
-  border: 1px solid rgb(var(--seal-light) / 0.85);
-  border-radius: 50%;
-  background: rgb(var(--seal-fire) / 0.16);
-  box-shadow: 0 0 8px 2px rgb(var(--seal-fire) / 0.6);
-}
-.arrival-pulse {
-  position: absolute;
-  inset: -8%;
+  inset: 10%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgb(var(--seal-light) / 0.32) 0%,
-    rgb(var(--seal-fire) / 0.26) 46%,
-    transparent 74%
+    rgb(10 7 8 / 0.65) 0%,
+    rgb(10 7 8 / 0.35) 58%,
+    transparent 78%
   );
   pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.impact-thud {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--seal-light) / 0.82);
+  box-shadow:
+    0 0 0 2px rgb(var(--seal-ink) / 0.65),
+    0 0 10px 1px rgb(var(--seal-fire) / 0.38);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.tectonic-shock {
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  border: 2.2px solid rgb(var(--seal-light) / 0.85);
+  box-shadow:
+    0 0 0 1.5px rgb(var(--seal-ink) / 0.62),
+    inset 0 0 0 1px rgb(var(--seal-fire) / 0.45);
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .flight-trail {

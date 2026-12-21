@@ -1,0 +1,24 @@
+[
+  {
+    "name": "plaque_card_raw",
+    "aspect": "4:3",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "C:/Users/Vlad/.gemini/antigravity/brain/714631b0-eaeb-4d9c-9abd-fdc4d6cdd495/.user_uploaded/media_1797191005036_9e7b4bf9.jpg"
+    ],
+    "outBasePath": "d:/AI Agents/Codex/Hnefatafl/v6/output/nb3-raw/plaque_card_raw",
+    "prompt": "Single rectangular rolled-ink dry-brush painted stamp mask, closely inspired by the brushed photo mask shapes in the reference image, colored in deep rich dark burgundy wine ink (#2c0b15) instead of black. Centered on a 100% pure solid flat white (#FFFFFF) background with generous clean white margins on all four sides. Rough organic dry-bristle edges, subtle layered brayer ink texture inside, fully opaque deep burgundy center, horizontal rectangle roughly 4:3 proportions. Strictly NO text, NO borders, NO geometric outlines, NO shadows on the white background."
+  },
+  {
+    "name": "plaque_btn_raw",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "C:/Users/Vlad/.gemini/antigravity/brain/714631b0-eaeb-4d9c-9abd-fdc4d6cdd495/.user_uploaded/media_1797191005036_9e7b4bf9.jpg"
+    ],
+    "outBasePath": "d:/AI Agents/Codex/Hnefatafl/v6/output/nb3-raw/plaque_btn_raw",
+    "prompt": "Single wide horizontal rolled-ink dry-brush painted banner strip stamp, closely inspired by the bottom horizontal brushed strip in the reference image (~4:1 proportions), colored in deep rich dark burgundy wine ink (#310d18) instead of black. Centered on a 100% pure solid flat white (#FFFFFF) background with generous clean white margins on all four sides. Rough organic dry-bristle feathered edges, layered brayer ink texture, fully opaque deep burgundy center. Strictly NO text, NO borders, NO icons, NO shadows on the white background."
+  }
+]

@@ -1,0 +1,80 @@
+[
+  {
+    "name": "rule_01_goal",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_burgundy_ivory.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v6\\output\\nb3-raw\\rule_01_goal",
+    "prompt": "Clean overhead medieval illuminated manuscript tactical diagram illustrated on warm aged parchment (#d6c6ac) with hand-inked charcoal outlines and restrained cel-shading matching the reference tokens. Show a small 4x4 grid of carved grey-moss stone tiles in the center of the parchment: the golden wooden Crown token advances along a glowing golden directional ink arrow toward an ornate corner refuge stone engraved with a crown rune, while two dark burgundy wooden Raven tokens close in from the sides. Crisp visual storytelling, NO text, NO letters, NO numbers, NO watermarks."
+  },
+  {
+    "name": "rule_02_move",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_burgundy_ivory.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v6\\output\\nb3-raw\\rule_02_move",
+    "prompt": "Clean overhead medieval illuminated manuscript tactical diagram illustrated on warm aged parchment (#d6c6ac) with hand-inked charcoal outlines and restrained cel-shading matching the reference tokens. Show a carved stone tile grid in the center: a pale birch wooden Shield token rests on a stone tile with bold straight orthogonal inked arrows extending outward up, down, left, and right like a rook, gliding straight across an empty carved central Throne rune stone. Crisp clean layout, NO text, NO letters, NO numbers, NO watermarks."
+  },
+  {
+    "name": "rule_03_capture",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_burgundy_ivory.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v6\\output\\nb3-raw\\rule_03_capture",
+    "prompt": "Clean overhead medieval illuminated manuscript tactical diagram illustrated on warm aged parchment (#d6c6ac) with hand-inked charcoal outlines and restrained cel-shading matching the reference tokens. Show a row of carved stone tiles: two dark burgundy wooden Raven tokens pin a pale birch wooden Shield token between them from left and right, with bold inked directional arrows closing in and two crossed forged steel Viking swords flashing cleanly above the trapped shield token. Crisp graphic clarity, NO text, NO letters, NO numbers, NO watermarks."
+  },
+  {
+    "name": "rule_04_shieldwall",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_burgundy_ivory.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v6\\output\\nb3-raw\\rule_04_shieldwall",
+    "prompt": "Clean overhead medieval illuminated manuscript tactical diagram illustrated on warm aged parchment (#d6c6ac) with hand-inked charcoal outlines and restrained cel-shading matching the reference tokens. Show the outer edge of a carved stone tile board: two pale birch wooden Shield tokens sit side-by-side along the board edge, flanked on both ends and blocked from the front by dark burgundy wooden Raven tokens forming a tight siege wall, with bright steel clash sparks and crossed ink marks over the two trapped shields. Crisp readable infographic, NO text, NO letters, NO numbers, NO watermarks."
+  },
+  {
+    "name": "rule_05_king",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_burgundy_ivory.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v6\\output\\nb3-raw\\rule_05_king",
+    "prompt": "Clean overhead medieval illuminated manuscript tactical diagram illustrated on warm aged parchment (#d6c6ac) with hand-inked charcoal outlines and restrained cel-shading matching the reference tokens. Show carved stone tiles with the golden wooden Crown token in the exact center tightly surrounded on all 4 orthogonal sides (north, south, east, west) by four dark burgundy wooden Raven tokens, with bold inward-pointing crimson-ink arrows locking the siege ring. Crisp graphic clarity, NO text, NO letters, NO numbers, NO watermarks."
+  },
+  {
+    "name": "rule_06_edgefort",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_guard.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v3\\output\\nb3-raw\\token_king.jpeg",
+      "D:\\AI Agents\\Codex\\Hnefatafl\\v4\\output\\nb3-raw\\raider_burgundy_ivory.jpeg"
+    ],
+    "outBasePath": "D:\\AI Agents\\Codex\\Hnefatafl\\v6\\output\\nb3-raw\\rule_06_edgefort",
+    "prompt": "Clean overhead medieval illuminated manuscript tactical diagram illustrated on warm aged parchment (#d6c6ac) with hand-inked charcoal outlines and restrained cel-shading matching the reference tokens. Show the edge of a carved stone tile board: the golden wooden Crown token sits sheltered against the board edge inside a tight protective semicircular wall of pale birch wooden Shield tokens, encircled by a warm glowing golden rune barrier holding dark burgundy Raven tokens outside. Crisp readable infographic, NO text, NO letters, NO numbers, NO watermarks."
+  }
+]

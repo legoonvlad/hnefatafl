@@ -1,17 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  CaretRight,
   Check,
-  Robot,
   SlidersHorizontal,
   Sword,
-  Users,
   X,
 } from '@phosphor-icons/react';
 import { GUARD, RAIDER } from './engine.js';
 import { asset } from './assets.js';
+import { getLevelMeta, getStrings } from './i18n.js';
 import { LEVELS } from './session.js';
-import { ForgedButton, ForgedCrest, RuneDiamond, TornEdge } from './VikingChrome.jsx';
+import { ForgedButton, ForgedCrest, ModeEmblem, RuneActionButton } from './VikingChrome.jsx';
 
 let supportsDisplayTransition;
 function canTransitionDisplay() {
@@ -53,32 +51,56 @@ async function closeTopLayer(element, onClosed) {
   onClosed?.();
 }
 
-export function LevelPicker({ level, onChange }) {
+const ROMAN_TIERS = ['I', 'II', 'III', 'IV'];
+
+export function LevelPicker({ level, onChange, lang = 'ru' }) {
+  const t = getStrings(lang);
+  const activeIdx = Math.max(0, LEVELS.findIndex((l) => l.id === level));
+  const activeLevel = getLevelMeta(LEVELS[activeIdx]?.id || LEVELS[0].id, lang);
+  const radius = 38;
+  const circ = 2 * Math.PI * radius;
+
   return (
-    <div className="levels" role="group" aria-label="Сложность ИИ">
-      {LEVELS.map((l, index) => (
-        <button
-          type="button"
-          className={level === l.id ? 'active' : ''}
-          key={l.id}
-          aria-pressed={level === l.id}
-          title={`${l.title}. ${l.description}`}
-          onClick={() => onChange(l.id)}
-        >
-          <span className="rank-diamonds" aria-hidden="true">
-            {Array.from({ length: 4 }, (_, d) => (
-              <RuneDiamond
-                key={d}
-                active={d <= index}
-                tone={level === l.id ? 'gold' : 'crimson'}
-                size={10}
-              />
-            ))}
-          </span>
-          <span>{l.title}</span>
-          <small className="level-sub">{l.name}</small>
-        </button>
-      ))}
+    <div className="sigil-picker">
+      <div className="sigil-levels" role="group" aria-label={t.dialogs.aiDifficulty}>
+        {LEVELS.map((l, index) => {
+          const meta = getLevelMeta(l.id, lang);
+          const isActive = level === l.id;
+          const pct = (index + 1) / LEVELS.length;
+          const dash = `${(circ * pct).toFixed(1)} ${circ.toFixed(1)}`;
+          return (
+            <button
+              type="button"
+              className={'sigil-tier' + (isActive ? ' is-active' : '')}
+              key={l.id}
+              aria-pressed={isActive}
+              title={`${meta.title}. ${meta.description}`}
+              onClick={() => onChange(l.id)}
+            >
+              <svg className="sigil-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <circle className="sigil-bg-ring" cx="50" cy="50" r={radius} />
+                <g className="sigil-geo">
+                  <polygon points="50,12 83,31 83,69 50,88 17,69 17,31" />
+                  <polygon points="50,12 88,50 50,88 12,50" />
+                </g>
+                <circle
+                  className="sigil-arc"
+                  cx="50"
+                  cy="50"
+                  r={radius}
+                  strokeDasharray={dash}
+                  transform="rotate(-90 50 50)"
+                />
+              </svg>
+              <span className="sigil-roman">{ROMAN_TIERS[index]}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="sigil-meta">
+        <span className="sigil-active-title">· {activeLevel.title} ·</span>
+        <p className="sigil-active-desc">{activeLevel.description}</p>
+      </div>
     </div>
   );
 }
@@ -87,20 +109,25 @@ export function Dialogs({
   type,
   close,
   session,
+  lang = 'ru',
+  onLangChange,
   onStart,
   onPref,
   onLevel,
   onVolume,
   onSfxVolume,
+  onSfxPreview,
 }) {
   const dialog = useRef(null);
+  const closeRef = useRef(close);
+  closeRef.current = close;
   const [mode, setMode] = useState(session.mode);
   const [side, setSide] = useState(session.human);
   const [level, setLevel] = useState(session.level);
 
   const requestClose = useCallback(() => {
-    closeTopLayer(dialog.current, close);
-  }, [close]);
+    closeTopLayer(dialog.current, () => closeRef.current?.());
+  }, []);
 
   useEffect(() => {
     const node = dialog.current;
@@ -125,7 +152,7 @@ export function Dialogs({
     };
 
     const handleNativeClose = () => {
-      close();
+      closeRef.current?.();
     };
 
     node.addEventListener('click', handleBackdropClick);
@@ -138,10 +165,12 @@ export function Dialogs({
       node.removeEventListener('close', handleNativeClose);
       if (node.open) node.close();
     };
-  }, [close, requestClose]);
+  }, [requestClose]);
 
   const { prefs } = session;
-  const titles = { new: 'Новая сага', settings: 'Настройки' };
+  const t = getStrings(lang);
+  const d = t.dialogs;
+  const titles = { new: d.newTitle, settings: d.settingsTitle };
   const Icon = type === 'new' ? Sword : SlidersHorizontal;
 
   return (
@@ -151,15 +180,13 @@ export function Dialogs({
       aria-labelledby="dialog-title"
       className="dialog"
     >
-      <TornEdge position="top" className="dialog-torn-top" />
-
       <div className="dialog-body">
         <div className="dialog-top">
           <span className="dialog-emblem">
             <ForgedCrest className="dialog-crest-img" />
             <Icon size={20} weight="duotone" aria-hidden="true" />
           </span>
-          <button type="button" className="icon-button" aria-label="Закрыть окно" onClick={requestClose} autoFocus>
+          <button type="button" className="icon-button" aria-label={d.close} onClick={requestClose} autoFocus>
             <X size={20} aria-hidden="true" />
           </button>
         </div>
@@ -168,18 +195,18 @@ export function Dialogs({
 
         {type === 'new' && (
           <>
-            <h3>Режим игры</h3>
-            <div className="mode-choice" role="group" aria-label="Режим игры">
+            <h3>{d.gameMode}</h3>
+            <div className="mode-choice" role="group" aria-label={d.gameMode}>
               <button
                 type="button"
                 className={mode === 'ai' ? 'chosen' : ''}
                 aria-pressed={mode === 'ai'}
                 onClick={() => setMode('ai')}
               >
-                <Robot size={18} weight="duotone" aria-hidden="true" />
+                <ModeEmblem mode="ai" />
                 <span>
-                  <b>Против ИИ</b>
-                  <small>4 уровня сложности</small>
+                  <b>{d.vsAi}</b>
+                  <small>{d.vsAiSub}</small>
                 </span>
               </button>
               <button
@@ -188,21 +215,21 @@ export function Dialogs({
                 aria-pressed={mode === 'local'}
                 onClick={() => setMode('local')}
               >
-                <Users size={18} weight="duotone" aria-hidden="true" />
+                <ModeEmblem mode="local" />
                 <span>
-                  <b>Вдвоём</b>
-                  <small>На одном экране</small>
+                  <b>{d.local}</b>
+                  <small>{d.localSub}</small>
                 </span>
               </button>
             </div>
 
             {mode === 'ai' && (
               <>
-                <h3>Ваша сторона</h3>
+                <h3>{d.yourSide}</h3>
                 <div className="side-choice">
                   {[
-                    [RAIDER, 'Нападающие', '24 фишки · окружить короля'],
-                    [GUARD, 'Защитники', '12 + король · прорыв в угол'],
+                    [RAIDER, t.factions.raiders, d.raidersGoal],
+                    [GUARD, t.factions.guards, d.guardsGoal],
                   ].map(([id, title, goal]) => (
                     <button
                       type="button"
@@ -223,22 +250,20 @@ export function Dialogs({
                   ))}
                 </div>
 
-                <h3>Сложность ИИ</h3>
-                <LevelPicker level={level} onChange={setLevel} />
-                <p className="caption">{LEVELS.find((l) => l.id === level)?.description}</p>
+                <h3>{d.aiDifficulty}</h3>
+                <LevelPicker level={level} onChange={setLevel} lang={lang} />
               </>
             )}
 
-            <ForgedButton
-              variant="primary"
-              className="dialog-action"
+            <RuneActionButton
+              className="dialog-action wide"
               onClick={() => {
                 onStart(side, level, mode);
                 requestClose();
               }}
             >
-              Начать партию <CaretRight aria-hidden="true" />
-            </ForgedButton>
+              {d.startMatch}
+            </RuneActionButton>
           </>
         )}
 
@@ -246,17 +271,41 @@ export function Dialogs({
           <>
             {session.mode === 'ai' && (
               <>
-                <h3>Сложность ИИ</h3>
-                <LevelPicker level={session.level} onChange={onLevel} />
-                <p className="caption">{LEVELS.find((l) => l.id === session.level)?.description}</p>
+                <h3>{d.aiDifficulty}</h3>
+                <LevelPicker level={session.level} onChange={onLevel} lang={lang} />
               </>
             )}
 
             <div className="settings-list">
+              <div className="setting-switch setting-lang-row">
+                <span>
+                  <b>{d.language}</b>
+                  <small>Русский / English</small>
+                </span>
+                <div className="lang-segmented" role="group" aria-label={d.language}>
+                  <button
+                    type="button"
+                    className={lang === 'ru' ? 'is-active' : ''}
+                    aria-pressed={lang === 'ru'}
+                    onClick={() => onLangChange?.('ru')}
+                  >
+                    RU
+                  </button>
+                  <button
+                    type="button"
+                    className={lang === 'en' ? 'is-active' : ''}
+                    aria-pressed={lang === 'en'}
+                    onClick={() => onLangChange?.('en')}
+                  >
+                    EN
+                  </button>
+                </div>
+              </div>
+
               {[
-                ['music', 'Музыка', 'Северная лира и фоновая мелодия'],
-                ['sound', 'Звуки игры', 'Фишки, столкновения клинков и фанфары'],
-                ['hints', 'Подсветка ходов', 'Показывать доступные клетки при выборе'],
+                ['music', d.musicTitle, d.musicDesc],
+                ['sound', d.soundTitle, d.soundDesc],
+                ['hints', d.hintsTitle, d.hintsDesc],
               ].map(([key, title, desc]) => (
                 <label
                   key={key}
@@ -280,13 +329,13 @@ export function Dialogs({
 
             <label className="volume">
               <span>
-                Громкость музыки <output>{prefs.volume}%</output>
+                {d.musicVolume} <output>{prefs.volume}%</output>
               </span>
               <input
                 type="range"
                 min="0"
                 max="100"
-                aria-label="Громкость музыки"
+                aria-label={d.musicVolume}
                 value={prefs.volume}
                 onChange={(e) => onVolume(Number(e.target.value))}
               />
@@ -294,26 +343,26 @@ export function Dialogs({
 
             <label className="volume">
               <span>
-                Громкость звуков <output>{prefs.sfxVolume}%</output>
+                {d.sfxVolume} <output>{prefs.sfxVolume}%</output>
               </span>
               <input
                 type="range"
                 min="0"
                 max="100"
-                aria-label="Громкость звуков"
+                aria-label={d.sfxVolume}
                 value={prefs.sfxVolume}
                 onChange={(e) => onSfxVolume(Number(e.target.value))}
+                onPointerUp={(e) => onSfxPreview?.(Number(e.currentTarget.value))}
+                onKeyUp={(e) => onSfxPreview?.(Number(e.currentTarget.value))}
               />
             </label>
 
             <ForgedButton variant="primary" className="wide" onClick={requestClose}>
-              Готово
+              {d.done}
             </ForgedButton>
           </>
         )}
       </div>
-
-      <TornEdge position="bottom" className="dialog-torn-bottom" />
     </dialog>
   );
 }

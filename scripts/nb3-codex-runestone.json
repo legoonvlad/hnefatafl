@@ -1,0 +1,14 @@
+[
+  {
+    "name": "codex_runestone",
+    "aspect": "16:9",
+    "resolution": "2K",
+    "thinking": "Высокий",
+    "references": [
+      "d:/AI Agents/Codex/Hnefatafl/v6/output/nb3-raw/runestone_guide.png",
+      "d:/AI Agents/Codex/Hnefatafl/v6/public/assets/board-barrow.webp"
+    ],
+    "outBasePath": "d:/AI Agents/Codex/Hnefatafl/v6/output/nb3-raw/codex_runestone",
+    "prompt": "Flat top-down hand-inked dark-Nordic illustration of an ancient weathered dark basalt-and-slate monolith stone slab carved with crisp, authentic geometric Celtic interlace knotwork borders and cleanly chiseled straight-cut Elder Futhark runes following the exact rune shapes and layout of reference 1, rendered in the hand-drawn ink linework, cracks, and subtle stone chisel style of reference 2. Deep muted charcoal-oxblood slate tone (#1d0b11 to #2c131c), subtle carved stone bevels, moss traces only at outer cracks, zero glowing neon, zero Latin or Cyrillic words, zero blurred scribbles or distorted pseudo-letters, every carved rune sharp, straight-edged, spaced, and historically accurate."
+  }
+]

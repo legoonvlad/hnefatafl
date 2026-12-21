@@ -5,8 +5,10 @@ import { asset } from './assets.js';
 import './board-motion.css';
 
 const reducedQuery = '(prefers-reduced-motion: reduce)';
-const glideCurve = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const glideCurve = 'cubic-bezier(0.22, 0.9, 0.32, 1)';
 const settleCurve = 'cubic-bezier(0.19, 0.85, 0.3, 1)';
+const shockCurve = 'cubic-bezier(0.08, 0.85, 0.2, 1)';
+export const IMPACT_RATIO = 0.78;
 const SWORD_FRAMES = 20;
 const SWORD_STEP_END = -((SWORD_FRAMES - 1) / SWORD_FRAMES) * 100;
 const CAPTURE_DURATION = 680;
@@ -29,18 +31,18 @@ function cellPosition(theme, square) {
 export function glideDuration(motion) {
   if (motion?.releaseOffset) {
     const speed = Math.hypot(motion.releaseOffset.vx || 0, motion.releaseOffset.vy || 0);
-    return speed > 700 ? 150 : 210;
+    return speed > 700 ? 170 : 220;
   }
   const [x, y] = coordinates(motion.from);
   const [endX, endY] = coordinates(motion.to);
   const steps = Math.abs(endX - x) + Math.abs(endY - y);
-  return Math.min(540, 320 + 22 * Math.max(0, steps - 1));
+  return Math.min(540, 330 + 22 * Math.max(0, steps - 1));
 }
 
 export function motionDuration(motion, reduced = typeof window !== 'undefined' && window.matchMedia(reducedQuery).matches) {
   if (!motion) return 0;
   if (reduced) return motion.captures?.length ? 260 : 90;
-  return glideDuration(motion) + (motion.captures?.length ? CAPTURE_DURATION : 90);
+  return glideDuration(motion) + (motion.captures?.length ? CAPTURE_DURATION : 120);
 }
 
 function sealTone(piece) {
@@ -95,7 +97,8 @@ export function BoardMotion({ gridRef, motion, Token, theme }) {
     const total = motionDuration(motion, reduced);
     const animations = [];
     const actor = overlay.querySelector('.flight-piece');
-    const impact = overlay.querySelector('.arrival-pulse');
+    const thud = overlay.querySelector('.impact-thud');
+    const shock = overlay.querySelector('.tectonic-shock');
     const trail = overlay.querySelector('.flight-trail');
     const { dx, dy, horizontal } = pathGeometry(theme, motion.from, motion.to);
 
@@ -115,31 +118,59 @@ export function BoardMotion({ gridRef, motion, Token, theme }) {
     if (reduced) {
       actor.hidden = true;
       trail.hidden = true;
-      animate(impact, [{ opacity: 0.75 }, { opacity: 0 }], { duration: total });
+      animate(thud, [{ opacity: 0.75 }, { opacity: 0 }], { duration: total });
+      if (shock) shock.hidden = true;
     } else {
       actor.hidden = false;
       realToken.classList.add('in-flight');
+      if (shock) shock.hidden = false;
+      const impactMs = Math.max(0, Math.round(flight * IMPACT_RATIO));
 
       if (motion.releaseOffset) {
-        // Drag-released move: settle seamlessly from exact pointer release offset
+        // Drag-released move: snap to cell then slam vertically onto stone
         trail.hidden = true;
         const { dx: ox, dy: oy } = motion.releaseOffset;
         animate(
           actor,
           [
-            { transform: `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0) scale(1.08)` },
-            { transform: 'translate3d(0px, 0px, 0) scale(0.98)', offset: 0.72 },
-            { transform: 'translate3d(0px, 0px, 0) scale(1)' },
+            { transform: `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0)` },
+            { transform: 'translate3d(0px, 0px, 0)', offset: 0.58 },
+            { transform: 'translate3d(0px, 0px, 0)' },
           ],
           { duration: flight, easing: glideCurve }
         );
+        animate(
+          actor.querySelector('.medallion'),
+          [
+            {
+              transform: 'translateY(-10%) scale(1.14)',
+              filter: 'drop-shadow(0 12px 10px rgb(6 10 14 / 0.72))',
+            },
+            {
+              transform: 'translateY(-8%) scale(1.12)',
+              filter: 'drop-shadow(0 10px 9px rgb(6 10 14 / 0.7))',
+              offset: 0.45,
+            },
+            {
+              transform: 'translateY(2%) scale(1.07, 0.92)',
+              filter: 'drop-shadow(0 2px 3px rgb(6 10 14 / 0.86))',
+              offset: IMPACT_RATIO,
+            },
+            {
+              transform: 'translateY(0%) scale(1)',
+              filter: 'drop-shadow(0 2px 3px rgb(12 18 26 / 0.65))',
+            },
+          ],
+          { duration: flight, easing: 'linear' }
+        );
       } else {
-        // Click / AI move: glide along the stone path with subtle lift arc
+        // Click / AI move: glide along path, lift heavy, then slam vertically into stone
         trail.hidden = false;
         animate(
           actor,
           [
             { transform: `translate(${dx}%, ${dy}%)` },
+            { transform: 'translate(0%, 0%)', offset: 0.68 },
             { transform: 'translate(0%, 0%)' },
           ],
           { duration: flight, easing: glideCurve }
@@ -147,45 +178,75 @@ export function BoardMotion({ gridRef, motion, Token, theme }) {
         animate(
           actor.querySelector('.medallion'),
           [
-            { transform: 'translateY(0%) scale(1)' },
-            { transform: 'translateY(-6%) scale(1.06)', offset: 0.34 },
-            { transform: 'translateY(1%) scale(0.97)', offset: 0.84 },
-            { transform: 'translateY(0%) scale(1)' },
+            {
+              transform: 'translateY(0%) scale(1)',
+              filter: 'drop-shadow(0 2px 3px rgb(12 18 26 / 0.65))',
+            },
+            {
+              transform: 'translateY(-18%) scale(1.16)',
+              filter: 'drop-shadow(0 14px 12px rgb(6 10 14 / 0.72))',
+              offset: 0.16,
+            },
+            {
+              transform: 'translateY(-18%) scale(1.16)',
+              filter: 'drop-shadow(0 14px 12px rgb(6 10 14 / 0.72))',
+              offset: 0.64,
+            },
+            {
+              transform: 'translateY(2%) scale(1.08, 0.91)',
+              filter: 'drop-shadow(0 2px 3px rgb(6 10 14 / 0.86))',
+              offset: IMPACT_RATIO,
+            },
+            {
+              transform: 'translateY(0%) scale(1)',
+              filter: 'drop-shadow(0 2px 3px rgb(12 18 26 / 0.65))',
+            },
           ],
-          { duration: flight, easing: settleCurve }
+          { duration: flight, easing: 'linear' }
         );
         const axis = horizontal ? 'scaleX' : 'scaleY';
         animate(
           trail,
           [
             { opacity: 0, transform: `${axis}(0.02)` },
-            { opacity: 0.85, transform: `${axis}(0.15)`, offset: 0.14 },
-            { opacity: 0.65, transform: `${axis}(1)`, offset: flight / total },
+            { opacity: 0.78, transform: `${axis}(0.18)`, offset: 0.14 },
+            { opacity: 0.55, transform: `${axis}(1)`, offset: 0.68 },
             { opacity: 0, transform: `${axis}(1)` },
           ],
-          { duration: total }
+          { duration: flight }
         );
       }
 
       animate(
-        actor.querySelector('.flight-aura'),
+        actor.querySelector('.drop-shadow-disc'),
         [
-          { opacity: 0.55 },
-          { opacity: 0.95, offset: 0.25 },
-          { opacity: 0.65, offset: flight / total },
-          { opacity: 0 },
+          { opacity: 0.45, transform: 'scale(1.22)' },
+          { opacity: 0.48, transform: 'scale(1.18)', offset: 0.58 },
+          { opacity: 0.85, transform: 'scale(0.86)', offset: IMPACT_RATIO },
+          { opacity: 0, transform: 'scale(0.95)' },
         ],
-        { duration: total }
+        { duration: flight, easing: 'linear' }
       );
 
       animate(
-        impact,
+        thud,
         [
-          { opacity: 0, transform: 'scale(0.65)' },
-          { opacity: 0.72, transform: 'scale(1)', offset: 0.35 },
-          { opacity: 0, transform: 'scale(1.22)' },
+          { opacity: 0, transform: 'scale(0.84)' },
+          { opacity: 0.86, transform: 'scale(1.0)', offset: 0.25 },
+          { opacity: 0, transform: 'scale(1.16)' },
         ],
-        { delay: Math.max(0, flight - 35), duration: 260, easing: settleCurve }
+        { delay: impactMs, duration: 220, easing: settleCurve }
+      );
+
+      animate(
+        shock,
+        [
+          { opacity: 0, transform: 'scale(0.68)' },
+          { opacity: 0.78, transform: 'scale(1.02)', offset: 0.2 },
+          { opacity: 0.36, transform: 'scale(1.26)', offset: 0.62 },
+          { opacity: 0, transform: 'scale(1.42)' },
+        ],
+        { delay: impactMs, duration: 340, easing: shockCurve }
       );
     }
 
@@ -280,10 +341,11 @@ export function BoardMotion({ gridRef, motion, Token, theme }) {
         </span>
       ))}
       <span className="motion-square" style={destination}>
-        <i className="arrival-pulse" />
+        <i className="impact-thud" />
+        <i className="tectonic-shock" />
       </span>
       <span className="motion-square flight-piece" style={destination}>
-        <i className="flight-aura" />
+        <i className="drop-shadow-disc" />
         <Token piece={motion.piece} />
       </span>
     </div>

@@ -67,8 +67,9 @@ export const defaults = {
   sound: true,
   hints: true,
   threatRadar: false,
-  volume: 32,
+  volume: 20,
   sfxVolume: 70,
+  lang: 'ru',
 };
 
 export function freshSession(human = RAIDER, level = 'medium', prefs = { ...defaults }, mode = 'ai') {
@@ -211,6 +212,7 @@ function sanitizePrefs(raw) {
   }
   if (Number.isFinite(raw?.volume)) prefs.volume = Math.max(0, Math.min(100, Math.round(raw.volume)));
   if (Number.isFinite(raw?.sfxVolume)) prefs.sfxVolume = Math.max(0, Math.min(100, Math.round(raw.sfxVolume)));
+  if (raw?.lang === 'ru' || raw?.lang === 'en') prefs.lang = raw.lang;
   return prefs;
 }
 
