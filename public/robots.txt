@@ -19,4 +19,4 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
-Sitemap: https://legoonvlad.github.io/hnefatafl/sitemap.xml
+Sitemap: https://hnefataflonline.com/sitemap.xml
