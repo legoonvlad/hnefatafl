@@ -192,25 +192,29 @@ header.site-header {
   gap: 10px;
 }
 
-.brand-crest-svg {
-  width: 30px;
-  height: 30px;
-  color: var(--gold);
+.brand-crest-img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.72));
 }
 
-.brand-wordmark-svg {
-  height: 20px;
+.brand-logotype {
+  height: 28px;
   width: auto;
-  color: var(--text);
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.72));
 }
 
-.brand-small .brand-crest-svg {
-  width: 24px;
-  height: 24px;
+.brand-small .brand-crest-img {
+  width: 28px;
+  height: 28px;
 }
 
-.brand-small .brand-wordmark-svg {
-  height: 16px;
+.brand-small .brand-logotype {
+  height: 22px;
 }
 
 .mast-nav {
@@ -1065,8 +1069,8 @@ main#arena {
 }
 
 .rules-crest {
-  width: 52px;
-  height: 52px;
+  width: 58px;
+  height: 58px;
   margin: 0 auto 10px;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
 }
@@ -2594,13 +2598,13 @@ footer#rules {
     gap: 8px;
   }
 
-  .brand-crest-svg {
-    width: 24px;
-    height: 24px;
+  .brand-crest-img {
+    width: 28px;
+    height: 28px;
   }
 
-  .brand-wordmark-svg {
-    height: 15px;
+  .brand-logotype {
+    height: 21px;
   }
 
   .mast-actions {
@@ -3089,13 +3093,13 @@ footer#rules {
     gap: 14px;
   }
 
-  .brand-crest-svg {
-    width: 22px;
-    height: 22px;
+  .brand-crest-img {
+    width: 24px;
+    height: 24px;
   }
 
-  .brand-wordmark-svg {
-    height: 14px;
+  .brand-logotype {
+    height: 18px;
   }
 
   .mast-nav {

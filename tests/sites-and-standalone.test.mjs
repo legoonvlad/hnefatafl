@@ -20,6 +20,9 @@ test('dist build artifacts exist for client, server and hosting', () => {
   assert.ok(assets.includes('board-barrow.webp'));
   assert.ok(assets.includes('token-king.webp'));
   assert.ok(assets.includes('logo-crest.webp'));
+  assert.ok(assets.includes('logo-crest-2d.webp'));
+  assert.ok(assets.includes('logo-wordmark.webp'));
+  assert.ok(assets.includes('logo-wordmark-2d.webp'));
   assert.ok(assets.includes('swords-clash.webp'));
   for (let i = 1; i <= 5; i++) {
     assert.ok(assets.includes(`sword-clash-${i}.ogg`));
@@ -34,6 +37,9 @@ test('standalone Играть-v8.html embeds all core Nano Banana 3 assets and i
   assert.ok(html.includes('board-barrow.webp'));
   assert.ok(html.includes('token-king.webp'));
   assert.ok(html.includes('logo-crest.webp'));
+  assert.ok(html.includes('logo-crest-2d.webp'));
+  assert.ok(html.includes('logo-wordmark.webp'));
+  assert.ok(html.includes('logo-wordmark-2d.webp'));
   assert.ok(html.includes('swords-clash.webp'));
   for (let i = 1; i <= 5; i++) {
     assert.ok(html.includes(`sword-clash-${i}.ogg`));
