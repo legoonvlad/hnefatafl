@@ -192,25 +192,27 @@ header.site-header {
   gap: 10px;
 }
 
-.brand-crest-svg {
-  width: 30px;
-  height: 30px;
-  color: var(--gold);
+.brand-crest-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
 }
 
-.brand-wordmark-svg {
-  height: 20px;
+.brand-logotype {
+  height: 26px;
   width: auto;
-  color: var(--text);
+  object-fit: contain;
+  display: block;
 }
 
-.brand-small .brand-crest-svg {
-  width: 24px;
-  height: 24px;
+.brand-small .brand-crest-img {
+  width: 28px;
+  height: 28px;
 }
 
-.brand-small .brand-wordmark-svg {
-  height: 16px;
+.brand-small .brand-logotype {
+  height: 22px;
 }
 
 .mast-nav {
@@ -1064,11 +1066,12 @@ main#arena {
   filter: drop-shadow(0 -4px 10px rgba(0, 0, 0, 0.65));
 }
 
-.rules-crest {
-  width: 52px;
-  height: 52px;
-  margin: 0 auto 10px;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+.rules-logotype {
+  display: block;
+  width: min(310px, 72vw);
+  height: auto;
+  margin: 0 auto 14px;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.8));
 }
 
 .board-frame:fullscreen,
@@ -2594,13 +2597,13 @@ footer#rules {
     gap: 8px;
   }
 
-  .brand-crest-svg {
-    width: 24px;
-    height: 24px;
+  .brand-crest-img {
+    width: 28px;
+    height: 28px;
   }
 
-  .brand-wordmark-svg {
-    height: 15px;
+  .brand-logotype {
+    height: 21px;
   }
 
   .mast-actions {
@@ -3089,13 +3092,13 @@ footer#rules {
     gap: 14px;
   }
 
-  .brand-crest-svg {
-    width: 22px;
-    height: 22px;
+  .brand-crest-img {
+    width: 24px;
+    height: 24px;
   }
 
-  .brand-wordmark-svg {
-    height: 14px;
+  .brand-logotype {
+    height: 18px;
   }
 
   .mast-nav {

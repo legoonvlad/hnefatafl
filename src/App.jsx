@@ -82,6 +82,9 @@ function usePreload(onReady) {
       'token-guard.webp',
       'token-king.webp',
       'logo-crest.webp',
+      'logo-crest-2d.webp',
+      'logo-wordmark.webp',
+      'logo-wordmark-2d.webp',
       'swords-clash.webp',
     ];
     Promise.all([

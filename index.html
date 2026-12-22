@@ -8,7 +8,8 @@
       name="description"
       content="Хнефатафл - скандинавская тактическая игра по копенгагенским правилам 11 на 11."
     />
-    <link rel="icon" type="image/webp" href="%BASE_URL%assets/logo-crest.webp" />
+    <link rel="icon" type="image/webp" href="%BASE_URL%assets/logo-crest-2d.webp" />
+    <link rel="preload" as="image" href="%BASE_URL%assets/logo-wordmark.webp" />
     <link rel="preload" as="image" href="%BASE_URL%assets/saga-panorama.webp" />
     <link rel="preload" as="image" href="%BASE_URL%assets/board-barrow.webp" />
     <title>Хнефатафл</title>
@@ -19,15 +20,12 @@
       #voyage .voyage-art{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;object-position:68% center;animation:voyage-drift 4.8s ease-out forwards}
       #voyage .voyage-vignette{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#060205 0%,#090307 32%,rgba(9,3,7,.72) 52%,rgba(9,3,7,.14) 76%,transparent 100%),radial-gradient(ellipse at 72% 50%,transparent 35%,rgba(6,2,5,.65) 100%)}
       #voyage .voyage-filaments{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;opacity:.55}
-      #voyage .voyage-lockup{position:relative;z-index:2;max-width:520px;margin-left:clamp(28px,9vw,130px);padding-right:24px;display:grid;justify-items:start;gap:12px;text-align:left}
-      #voyage .voyage-emblem{width:64px;height:64px;color:#f8f1e4;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7));margin-bottom:4px}
-      #voyage strong{font:600 clamp(30px,4.4vw,52px)/1.05 Georgia,serif;letter-spacing:.24em;text-transform:uppercase;color:#f8f1e4;text-shadow:0 4px 20px rgba(0,0,0,.8)}
-      #voyage .voyage-sub{font:400 clamp(11px,1.1vw,13px)/1.4 Georgia,serif;letter-spacing:.26em;text-transform:uppercase;color:#cbb082;margin-top:-4px}
-      #voyage .celtic-loader{width:min(336px,74vw);height:34px;margin-top:8px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.82))}
+      #voyage .voyage-lockup{position:relative;z-index:2;max-width:520px;margin-left:clamp(28px,9vw,130px);padding-right:24px;display:grid;justify-items:center;gap:16px;text-align:center}
+      #voyage .voyage-logotype{width:min(360px,78vw);height:auto;display:block;filter:drop-shadow(0 8px 22px rgba(0,0,0,.85))}
+      #voyage .celtic-loader{width:min(336px,74vw);height:34px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.82))}
       #voyage .celtic-loader svg{width:100%;height:100%;display:block;overflow:visible}
       #voyage .voyage-fill-rect{transform-origin:26px 18px;transform:scaleX(0);animation:voyage-fill 3.2s cubic-bezier(.22,1,.36,1) forwards}
       #voyage .voyage-lead-gem{transform:translateX(0);animation:voyage-gem 3.2s cubic-bezier(.22,1,.36,1) forwards}
-      #voyage small{font:13px Georgia,serif;letter-spacing:.06em;color:#bca996}
       @keyframes voyage-drift{from{transform:scale(1)}to{transform:scale(1.07)}}
       @keyframes voyage-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
       @keyframes voyage-gem{from{transform:translateX(0)}to{transform:translateX(308px)}}
@@ -44,14 +42,7 @@
         <path d="M -40 690 C 420 560, 820 820, 1480 430" fill="none" stroke="rgba(168,218,242,0.16)" stroke-width="1" />
       </svg>
       <div class="voyage-lockup">
-        <svg class="voyage-emblem" viewBox="0 0 128 128" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="64,10 116,64 64,118 12,64" />
-          <polygon points="64,26 100,64 64,102 28,64" stroke-opacity="0.55" stroke-width="1.8" />
-          <path d="M 52 76 L 56 48 L 68 42 L 82 48 L 71 53 C 74 62, 80 72, 86 80 L 72 78 L 64 88 L 58 78 Z" fill="currentColor" stroke="none" />
-          <circle cx="66" cy="48" r="2.2" fill="#070205" stroke="none" />
-        </svg>
-        <strong>Hnefatafl</strong>
-        <span class="voyage-sub">Сага Лесного Святилища</span>
+        <img class="voyage-logotype" src="%BASE_URL%assets/logo-wordmark.webp" alt="Hnefatafl" />
         <div class="celtic-loader" aria-hidden="true">
           <svg viewBox="0 0 360 36" fill="none">
             <defs>
@@ -123,7 +114,6 @@
             <polygon points="180,34.5 184.5,29.5 180,26.5 175.5,29.5" fill="url(#voyage-gold)" />
           </svg>
         </div>
-        <small>Пробуждаем древнюю доску…</small>
       </div>
     </div>
     <noscript>

@@ -4,52 +4,25 @@ import { asset } from './assets.js';
 import { getStrings } from './i18n.js';
 
 /**
- * Renders the custom Raven-Knot emblem + spurred Norse blackletter HNEFATAFL wordmark
- * inline with currentColor so it stays crisp on both dark obsidian and light parchment.
+ * Renders the crisp flat 2D Raven Crest + hand-drawn Hnefatafl logotype lockup
+ * for compact header/footer chrome.
  */
 export function LogoBrand({ small = false }) {
   return (
     <span className={'brand' + (small ? ' brand-small' : '')}>
-      <svg
-        className="brand-crest-svg"
-        viewBox="0 0 256 256"
-        fill="currentColor"
+      <img
+        className="brand-crest-img"
+        src={asset('logo-crest-2d.webp')}
+        alt=""
         aria-hidden="true"
-      >
-        <path
-          fillRule="evenodd"
-          d="M 128 12 L 152 36 L 198 36 L 198 82 L 244 128 L 198 174 L 198 220 L 152 220 L 128 244 L 104 220 L 58 220 L 58 174 L 12 128 L 58 82 L 58 36 L 104 36 Z M 128 32 L 110 50 L 72 50 L 72 88 L 34 128 L 72 168 L 72 206 L 110 206 L 128 224 L 146 206 L 184 206 L 184 168 L 222 128 L 184 88 L 184 50 L 146 50 Z"
-        />
-        <circle cx="72" cy="50" r="6" />
-        <circle cx="184" cy="50" r="6" />
-        <circle cx="72" cy="206" r="6" />
-        <circle cx="184" cy="206" r="6" />
-        <path
-          fillRule="evenodd"
-          d="M 114 64 C 129 60, 146 66, 152 78 L 168 82 L 155 92 C 150 96, 143 96, 139 94 C 143 108, 154 124, 168 144 L 154 146 L 164 162 L 146 158 L 132 174 L 122 160 L 108 176 L 104 164 L 114 152 C 94 146, 86 126, 92 104 C 96 86, 102 68, 114 64 Z M 134 74 A 5 5 0 1 0 134 84 A 5 5 0 1 0 134 74 Z M 106 102 C 112 122, 126 134, 144 140 C 130 130, 118 118, 112 100 Z M 118 98 C 124 114, 134 124, 148 130 C 136 120, 128 110, 122 96 Z"
-        />
-        <path d="M 114 164 L 106 188 L 96 192 L 116 194 L 122 166 Z" />
-        <path d="M 132 166 L 138 188 L 128 194 L 152 190 L 140 164 Z" />
-        <rect x="86" y="192" width="84" height="8" rx="2" />
-        <path d="M 176 92 L 181 105 L 194 110 L 181 115 L 176 128 L 171 115 L 158 110 L 171 105 Z" />
-      </svg>
-      <svg
-        className="brand-wordmark-svg"
-        viewBox="0 0 680 116"
-        fill="currentColor"
-        role="img"
-        aria-label="Hnefatafl"
-      >
-        <path d="M 0 4 L 22 4 L 22 48 L 46 48 L 46 4 L 68 4 L 60 112 L 46 112 L 46 66 L 22 66 L 22 112 L 0 112 L 8 14 Z" />
-        <path d="M 84 4 L 104 4 L 130 72 L 130 4 L 150 4 L 150 112 L 130 112 L 104 42 L 104 112 L 84 112 Z" />
-        <path d="M 168 4 L 226 4 L 218 22 L 190 22 L 190 48 L 216 48 L 210 66 L 190 66 L 190 94 L 220 94 L 226 112 L 168 112 Z" />
-        <path d="M 242 4 L 298 4 L 290 22 L 264 22 L 264 50 L 288 50 L 282 68 L 264 68 L 264 112 L 242 112 Z" />
-        <path fillRule="evenodd" d="M 332 4 L 354 4 L 378 112 L 356 112 L 350 82 L 328 82 L 322 112 L 300 112 Z M 339 32 L 331 66 L 347 66 Z" />
-        <path d="M 384 4 L 448 4 L 442 22 L 427 22 L 427 112 L 405 112 L 405 22 L 390 22 Z" />
-        <path fillRule="evenodd" d="M 482 4 L 504 4 L 528 112 L 506 112 L 500 82 L 478 82 L 472 112 L 450 112 Z M 489 32 L 481 66 L 497 66 Z" />
-        <path d="M 542 4 L 598 4 L 590 22 L 564 22 L 564 50 L 588 50 L 582 68 L 564 68 L 564 112 L 542 112 Z" />
-        <path d="M 612 4 L 634 4 L 634 94 L 664 94 L 658 112 L 612 112 Z" />
-      </svg>
+        decoding="async"
+      />
+      <img
+        className="brand-logotype"
+        src={asset('logo-wordmark-2d.webp')}
+        alt="Hnefatafl"
+        decoding="async"
+      />
     </span>
   );
 }

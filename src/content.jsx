@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowUp, DownloadSimple, FilePdf } from '@phosphor-icons/react';
 import { asset } from './assets.js';
 import { getStrings } from './i18n.js';
-import { ForgedCrest, LogoBrand } from './VikingChrome.jsx';
+import { LogoBrand } from './VikingChrome.jsx';
 
 export const RULES = getStrings('ru').rulesSection.cards;
 
@@ -49,7 +49,7 @@ export function Footer({ lang = 'ru' }) {
           </div>
           <div className="rules-hero-inner">
             <div className="rules-hero-top">
-              <ForgedCrest className="rules-crest" />
+              <img className="rules-logotype" src={asset('logo-wordmark.webp')} alt="" aria-hidden="true" loading="lazy" />
               <h2 id="rules-title">{rs.title}</h2>
               <p className="rules-subtitle">{rs.subtitle}</p>
             </div>
