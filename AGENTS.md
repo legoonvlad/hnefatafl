@@ -66,12 +66,12 @@ gh auth status
 ## Проект
 
 - Хранилище: https://github.com/legoonvlad/hnefatafl (публичное)
-- Адрес сайта: https://legoonvlad.github.io/hnefatafl/ (EN: https://legoonvlad.github.io/hnefatafl/?lang=en)
+- Адрес сайта: https://hnefataflonline.com/ (EN: https://hnefataflonline.com/?lang=en)
 - Как сайт попадает в интернет: GitHub Pages (`npm run deploy` после слияния в `main`)
 - Публикуется из ветки: `gh-pages` (обновляется скриптом `scripts/deploy-pages.mjs`)
 - Предпросмотр правки: собрать ветку, проверить в браузере локально (`vite preview`)
 - Проверка перед показом: `npm test` и `npm run build`
-- Версии: `vГЛАВНАЯ.НОВОЕ.ИСПРАВЛЕНИЕ`, текущая v8.2.0 (`package.json`)
+- Версии: `vГЛАВНАЯ.НОВОЕ.ИСПРАВЛЕНИЕ`, текущая v8.2.1 (`package.json`)
 
 ## Запуск и ссылка (ngrok)
 
