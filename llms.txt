@@ -1,0 +1,30 @@
+# Hnefatafl - Хнефатафл (Copenhagen 11x11)
+
+> Free browser-based Norse strategy board game (Hnefatafl / Viking Chess) played by Copenhagen 11x11 rules. No ads, no registration, works on desktop and mobile.
+
+## Links
+- Russian (default): https://legoonvlad.github.io/hnefatafl/
+- English: https://legoonvlad.github.io/hnefatafl/?lang=en
+- Source repository: https://github.com/legoonvlad/hnefatafl
+
+## English Overview
+Hnefatafl is an ancient asymmetric Scandinavian board game predating modern chess. One side defends the King with 12 guards and tries to escort the King from the central throne to any of the four corner refuges. The other side commands 24 attackers and tries to surround and capture the King before he escapes.
+
+Key features:
+- Copenhagen 11x11 rules including custodian capture, hostile empty throne and corners, shieldwall capture, exit forts, and encirclement win.
+- Single-player mode against AI with 4 difficulty levels (running in a Web Worker so the UI stays smooth).
+- Local 2-player pass-and-play mode on one device.
+- Move hints, undo, move counter, ambient Scandinavian music, and sound effects.
+- Visual illustrated rules guide in Russian and English.
+- Completely free, no login, no ads, responsive portrait and landscape layouts.
+
+## Описание на русском
+Хнефатафл - древняя скандинавская тактическая настольная игра эпохи викингов, предшественница современных шахмат. В этой бесплатной браузерной версии действуют копенгагенские правила на доске 11 на 11: 12 защитников выводят короля с центрального трона в любое из четырёх угловых убежищ, а 24 нападающих пытаются окружить и пленить короля.
+
+Особенности:
+- Полные копенгагенские правила 11 на 11: зажим между двумя фигурами, враждебные пустой трон и углы, стена щитов, крепость выхода и победа окружением.
+- Игра против компьютера на 4 уровнях сложности (работает плавно в отдельном потоке браузера).
+- Игра вдвоём на одном компьютере или телефоне.
+- Подсказка хода, отмена хода, счётчик ходов, фоновая музыка и звуки.
+- Наглядные иллюстрированные правила на русском и английском языках.
+- Полностью бесплатно, без рекламы и регистрации, удобно на компьютере и смартфоне.

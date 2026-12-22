@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="#000000">
+  <title>Hnefatafl Raven Crest</title>
+  <!-- Outer 4-cornered Norse Tafl diamond-shield ring with negative-space knot notches -->
+  <path fill-rule="evenodd" d="
+    M 128 12
+    L 152 36 L 198 36 L 198 82 L 244 128 L 198 174 L 198 220 L 152 220 L 128 244
+    L 104 220 L 58 220 L 58 174 L 12 128 L 58 82 L 58 36 L 104 36 Z
+    M 128 32
+    L 110 50 L 72 50 L 72 88 L 34 128 L 72 168 L 72 206 L 110 206 L 128 224
+    L 146 206 L 184 206 L 184 168 L 222 128 L 184 88 L 184 50 L 146 50 Z
+  " />
+  <!-- Four corner refuge rivets -->
+  <circle cx="72" cy="50" r="6" />
+  <circle cx="184" cy="50" r="6" />
+  <circle cx="72" cy="206" r="6" />
+  <circle cx="184" cy="206" r="6" />
+
+  <!-- Odin's Raven in proud profile perched over the Tafl knot -->
+  <path fill-rule="evenodd" d="
+    M 114 64
+    C 129 60, 146 66, 152 78
+    L 168 82
+    L 155 92
+    C 150 96, 143 96, 139 94
+    C 143 108, 154 124, 168 144
+    L 154 146
+    L 164 162
+    L 146 158
+    L 132 174
+    L 122 160
+    L 108 176
+    L 104 164
+    L 114 152
+    C 94 146, 86 126, 92 104
+    C 96 86, 102 68, 114 64 Z
+    M 134 74
+    A 5 5 0 1 0 134 84
+    A 5 5 0 1 0 134 74 Z
+    M 106 102
+    C 112 122, 126 134, 144 140
+    C 130 130, 118 118, 112 100 Z
+    M 118 98
+    C 124 114, 134 124, 148 130
+    C 136 120, 128 110, 122 96 Z
+  " />
+
+  <!-- Raven talons gripping the lower rune bar -->
+  <path d="M 114 164 L 106 188 L 96 192 L 108 194 L 116 194 L 122 166 Z" />
+  <path d="M 132 166 L 138 188 L 128 194 L 146 194 L 152 190 L 140 164 Z" />
+  <rect x="86" y="192" width="84" height="8" rx="2" />
+
+  <!-- 4-point North Star -->
+  <path d="M 176 92 L 181 105 L 194 110 L 181 115 L 176 128 L 171 115 L 158 110 L 171 105 Z" />
+</svg>
