@@ -3,8 +3,8 @@
 > Free browser-based Norse strategy board game (Hnefatafl / Viking Chess) played by Copenhagen 11x11 rules. No ads, no registration, works on desktop and mobile.
 
 ## Links
-- Russian (default): https://legoonvlad.github.io/hnefatafl/
-- English: https://legoonvlad.github.io/hnefatafl/?lang=en
+- Russian (default): https://hnefataflonline.com/
+- English: https://hnefataflonline.com/?lang=en
 - Source repository: https://github.com/legoonvlad/hnefatafl
 
 ## English Overview
