@@ -2,7 +2,9 @@ export const LANGUAGES = ['ru', 'en'];
 
 export const STRINGS = {
   ru: {
-    pageTitle: 'Хнефатафл',
+    pageTitle: 'Хнефатафл онлайн - играть бесплатно в игру викингов | Hnefatafl 11x11',
+    metaDesc: 'Играйте в хнефатафл (Copenhagen 11x11) онлайн бесплатно: против компьютера на 4 уровнях сложности или вдвоём на одном экране. Без рекламы и регистрации.',
+    seoH1: 'Хнефатафл - древняя скандинавская игра викингов (копенгагенские правила 11x11)',
     skipToBoard: 'К игровому полю',
     nav: {
       aria: 'Навигация',
@@ -257,7 +259,9 @@ export const STRINGS = {
     },
   },
   en: {
-    pageTitle: 'Hnefatafl',
+    pageTitle: 'Play Hnefatafl Online Free - Viking Chess (Copenhagen 11x11)',
+    metaDesc: 'Play Hnefatafl (Viking Chess) online for free with Copenhagen 11x11 rules. Challenge 4 AI levels or play local 2-player mode. No ads, no sign-up.',
+    seoH1: 'Hnefatafl - Ancient Viking Strategy Board Game (Copenhagen 11x11)',
     skipToBoard: 'Skip to board',
     nav: {
       aria: 'Navigation',
