@@ -4,21 +4,22 @@ import { asset } from './assets.js';
 import { getStrings } from './i18n.js';
 
 /**
- * Renders the matched chiseled metallic Raven Crest + hand-drawn Hnefatafl logotype lockup.
+ * Renders the crisp flat 2D Raven Crest + hand-drawn Hnefatafl logotype lockup
+ * for compact header/footer chrome.
  */
 export function LogoBrand({ small = false }) {
   return (
     <span className={'brand' + (small ? ' brand-small' : '')}>
       <img
         className="brand-crest-img"
-        src={asset('logo-crest.webp')}
+        src={asset('logo-crest-2d.webp')}
         alt=""
         aria-hidden="true"
         decoding="async"
       />
       <img
         className="brand-logotype"
-        src={asset('logo-wordmark.webp')}
+        src={asset('logo-wordmark-2d.webp')}
         alt="Hnefatafl"
         decoding="async"
       />
