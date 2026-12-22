@@ -1,0 +1,21 @@
+{
+  "name": "Hnefatafl - Хнефатафл",
+  "short_name": "Hnefatafl",
+  "description": "Free Viking strategy board game (Copenhagen 11x11 rules) - Хнефатафл онлайн бесплатно.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#12060a",
+  "theme_color": "#16060b",
+  "icons": [
+    {
+      "src": "./assets/logo-crest-2d.webp",
+      "sizes": "256x256",
+      "type": "image/webp"
+    },
+    {
+      "src": "./assets/logo-crest.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}

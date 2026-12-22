@@ -65,13 +65,13 @@ gh auth status
 
 ## Проект
 
-- Хранилище: https://github.com/legoonvlad/hnefatafl
-- Адрес сайта: постоянного нет; временная ссылка ngrok с компьютера владельца по просьбе
-- Как сайт попадает в интернет: `vite preview` + `ngrok` на компьютере владельца (раздел ниже)
-- Публикуется из ветки: не из GitHub
-- Предпросмотр правки: собрать ветку, запустить по разделу «Запуск и ссылка», отдать ngrok-ссылку
-- Проверка перед показом: `npm test` и `npx vite build`
-- Версии: `vГЛАВНАЯ.НОВОЕ.ИСПРАВЛЕНИЕ`, текущая v8.0.1 (`package.json`)
+- Хранилище: https://github.com/legoonvlad/hnefatafl (публичное)
+- Адрес сайта: https://legoonvlad.github.io/hnefatafl/ (EN: https://legoonvlad.github.io/hnefatafl/?lang=en)
+- Как сайт попадает в интернет: GitHub Pages (`npm run deploy` после слияния в `main`)
+- Публикуется из ветки: `gh-pages` (обновляется скриптом `scripts/deploy-pages.mjs`)
+- Предпросмотр правки: собрать ветку, проверить в браузере локально (`vite preview`)
+- Проверка перед показом: `npm test` и `npm run build`
+- Версии: `vГЛАВНАЯ.НОВОЕ.ИСПРАВЛЕНИЕ`, текущая v8.2.0 (`package.json`)
 
 ## Запуск и ссылка (ngrok)
 

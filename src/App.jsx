@@ -161,8 +161,15 @@ export function App() {
       if (imported) return { session: imported, started: true };
     }
     const saved = readSession();
+    let prefs = saved.prefs;
+    if (typeof window !== 'undefined') {
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      if (urlLang === 'en' || urlLang === 'ru') {
+        prefs = { ...saved.prefs, lang: urlLang };
+      }
+    }
     return {
-      session: freshSession(saved.human, saved.level, saved.prefs, saved.mode),
+      session: freshSession(saved.human, saved.level, prefs, saved.mode),
       started: false,
     };
   }, []);
@@ -205,7 +212,9 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title = t.pageTitle;
-  }, [lang, t.pageTitle]);
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc && t.metaDesc) desc.setAttribute('content', t.metaDesc);
+  }, [lang, t.pageTitle, t.metaDesc]);
 
   const track = useSoundtrack(prefs);
   useAmbientSound(prefs);
@@ -894,6 +903,7 @@ export function App() {
       </header>
 
       <main id="arena">
+        <h1 className="sr-only">{t.seoH1}</h1>
         <Board
           frameRef={boardFrameRef}
           expanded={expanded}
