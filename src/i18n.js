@@ -510,11 +510,11 @@ export const STRINGS = {
   },
 };
 
-export function getStrings(lang = 'ru') {
-  return STRINGS[lang] || STRINGS.ru;
+export function getStrings(lang = 'en') {
+  return STRINGS[lang] || STRINGS.en;
 }
 
-export function getLevelMeta(levelId, lang = 'ru') {
+export function getLevelMeta(levelId, lang = 'en') {
   const t = getStrings(lang);
   return t.levels[levelId] || t.levels.medium;
 }
