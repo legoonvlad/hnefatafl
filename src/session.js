@@ -69,7 +69,7 @@ export const defaults = {
   threatRadar: false,
   volume: 50,
   sfxVolume: 70,
-  lang: 'ru',
+  lang: 'en',
 };
 
 export function freshSession(human = RAIDER, level = 'medium', prefs = { ...defaults }, mode = 'ai') {

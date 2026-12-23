@@ -203,7 +203,7 @@ export function App() {
   const boardFrameRef = useRef(null);
 
   const { mode, human, level, prefs, ply } = session;
-  const lang = prefs.lang === 'en' ? 'en' : 'ru';
+  const lang = prefs.lang === 'ru' ? 'ru' : 'en';
   const t = getStrings(lang);
   const levelTitle = getLevelMeta(level, lang).title;
   const state = activeState(session);
