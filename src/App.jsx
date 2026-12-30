@@ -163,9 +163,12 @@ export function App() {
     const saved = readSession();
     let prefs = saved.prefs;
     if (typeof window !== 'undefined') {
+      if (window.__HNEFATAFL_PAGE_LANG__ === 'ru' || /\/ru(?:\/|\/index\.html)?$/i.test(window.location.pathname)) {
+        prefs = { ...saved.prefs, lang: 'ru' };
+      }
       const urlLang = new URLSearchParams(window.location.search).get('lang');
       if (urlLang === 'en' || urlLang === 'ru') {
-        prefs = { ...saved.prefs, lang: urlLang };
+        prefs = { ...prefs, lang: urlLang };
       }
     }
     return {

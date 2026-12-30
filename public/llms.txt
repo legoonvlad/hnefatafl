@@ -4,7 +4,7 @@
 
 ## Links
 - English (default): https://hnefataflonline.com/
-- Russian: https://hnefataflonline.com/?lang=ru
+- Russian: https://hnefataflonline.com/ru/
 - Source repository: https://github.com/legoonvlad/hnefatafl
 
 ## English Overview
