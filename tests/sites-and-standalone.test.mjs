@@ -12,6 +12,12 @@ const standalonePath = path.resolve(root, '..', 'Играть-v8.html');
 
 test('dist build artifacts exist for client, server and hosting', () => {
   assert.equal(fs.existsSync(path.join(distClient, 'index.html')), true);
+  assert.equal(fs.existsSync(path.join(distClient, 'ru', 'index.html')), true);
+  const ruHtml = fs.readFileSync(path.join(distClient, 'ru', 'index.html'), 'utf8');
+  assert.ok(ruHtml.includes('<html lang="ru">'));
+  assert.ok(ruHtml.includes('rel="canonical" href="https://hnefataflonline.com/ru/"'));
+  assert.ok(ruHtml.includes('window.__HNEFATAFL_ASSET_BASE__="../"'));
+  assert.equal(/"\.\/assets\//.test(ruHtml), false);
   assert.equal(fs.existsSync(path.join(distServer, 'index.js')), true);
   assert.equal(fs.existsSync(distHosting), true);
 
